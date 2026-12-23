@@ -1,0 +1,14 @@
+# Accepted advisories for `cargo audit`. Keep in sync with deny.toml.
+#
+# All of these come from the genpdf -> printpdf -> lopdf chain and go away only when
+# the PDF stack is replaced. See "Known dependency advisory" in README.md.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0187", # lopdf: PDF parsing only, vex2pdf never parses PDFs; pinned through genpdf 0.2.0
+    "RUSTSEC-2026-0543", # chrono: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+    "RUSTSEC-2021-0153", # encoding: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+    "RUSTSEC-2020-0144", # lzw: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+    "RUSTSEC-2021-0140", # rusttype: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+    "RUSTSEC-2020-0020", # stb_truetype: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+    "RUSTSEC-2020-0056", # stdweb: unmaintained, pinned through genpdf 0.2.0; needs a PDF stack replacement
+]
