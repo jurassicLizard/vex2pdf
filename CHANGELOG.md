@@ -7,7 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [4.1.2] - 2026-12-23
+
+Dependency security update. Rendering is unchanged: all reference PDF checksums are identical to 4.1.1.
+
+### Security
+- Updated `serde_json` from `1.0.150` to `1.0.157` and raised the minimum version in `Cargo.toml` to match, clearing three advisories:
+  - **RUSTSEC-2026-0650**: parsing a `Value` from untrusted input can overflow the stack.
+  - **RUSTSEC-2026-0649**: deserializing `RawValue` from a `Map` skips JSON validation.
+  - **RUSTSEC-2026-0659**: a `bool` map key can produce a non-UTF-8 error message.
+  - The vex2pdf binaries were not affected. The first two need serde_json's `raw_value` feature, which vex2pdf does not enable, and the third needs a map with `bool` keys, which it does not use. Projects using vex2pdf **as a library** were exposed to RUSTSEC-2026-0650 if anything in their dependency tree enabled `raw_value`: a crafted JSON document could then abort the process.
+- Updated `rustix` to `1.1.7` (**RUSTSEC-2026-0486**, a test-only dependency on Linux) and replaced the yanked `pin-project-lite 0.2.17`. Updating `getrandom` removed `anyhow` (**RUSTSEC-2026-0190**) from `Cargo.lock`.
+- **RUSTSEC-2026-0187** (`lopdf 0.26.0`, severity 7.5 high) remains. It is pinned through the `genpdf → printpdf` chain and affects PDF *parsing*, while vex2pdf only writes PDFs, so it is not believed to be reachable. Six "unmaintained" advisories remain from the same chain: `encoding`, `lzw`, `rusttype`, `stb_truetype`, `stdweb` and, new since 4.1.1, `chrono` (**RUSTSEC-2026-0543**). Clearing them requires replacing the PDF stack.
+
+### Added
+- Integration test `test_nested_raw_value_payload_fails_cleanly`, which feeds the RUSTSEC-2026-0650 payload to the tool and expects an ordinary parse failure. Test builds enable `raw_value` so that the vulnerable path is exercised.
+- `.cargo/audit.toml`, and matching entries in `deny.toml`, listing the seven remaining advisories with the reason each is accepted. They no longer fail `cargo audit` or `cargo deny check`, so new findings stand out.
+
 ### Changed
+- `deny.toml` now allows the permissive licenses already present in the dependency tree: `BSD-3-Clause`, `CC0-1.0`, `MIT-0`, `Unicode-3.0` and `Unlicense`.
 - Restructured `README.md`: 712 lines down to 459 (~35% shorter) with no reference information lost. The file had accumulated three audiences in one scroll — evaluator, user and contributor — and opened with 64 lines of positioning before saying what the tool does.
   - Added a **Quick Start** section at the top (install, three invocations, what you get), so the first screen of the crates.io page answers "what is it and how do I run it".
   - Trimmed `## Why vex2pdf?` from 64 lines to 10 and moved it below Quick Start.
@@ -22,7 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 - The headings `## Configuration`, `### Environment Variables`, `### Command-Line Arguments`, `## Fonts Handling` and `## License` were kept verbatim on purpose: their anchors are referenced from `src/lib.rs`, `src/lib_utils/config.rs`, `.gitlab-ci.yml`'s release description, and `tests/integration_tests.rs`, which asserts the `--license` output URL. All internal README links were re-checked after the restructuring.
-- No code change; crates.io still renders the 4.1.1 README until the next release.
 
 ---
 

@@ -354,7 +354,7 @@ RUST_LOG=off vex2pdf    # silent
 
 ```
 $ ./vex2pdf
-[INFO] vex2pdf 4.1.1 - CycloneDX (VEX) to PDF Converter
+[INFO] vex2pdf 4.1.2 - CycloneDX (VEX) to PDF Converter
 [INFO] Copyright (c) 2025 Salem B. - MIT Or Apache 2.0 License
 [INFO] Active font path: <embedded liberationSans fonts> -- use --license to show Font license details
 [INFO] Scanning for BoM/Vex Files in ./documents
@@ -419,8 +419,9 @@ neither `genpdf` nor `printpdf` invokes lopdf's document parser. The advisory is
 to be reachable from any vex2pdf functionality. It is nonetheless disclosed here because it will appear
 in the audit output of any project that depends on vex2pdf.
 
-Five further "unmaintained" advisories (`encoding`, `lzw`, `rusttype`, `stb_truetype`, `stdweb`) come from
-the same chain. See the [Changelog](CHANGELOG.md) for the per-release security notes.
+Six further "unmaintained" advisories (`chrono`, `encoding`, `lzw`, `rusttype`, `stb_truetype`, `stdweb`)
+come from the same chain. All seven are listed as accepted, with reasons, in `deny.toml` and
+`.cargo/audit.toml`, so `cargo deny` and `cargo audit` run in this repository report only new findings. See the [Changelog](CHANGELOG.md) for the per-release security notes.
 
 To report a vulnerability in vex2pdf itself, follow [SECURITY.md](SECURITY.md).
 
