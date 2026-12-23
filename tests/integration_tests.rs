@@ -542,6 +542,54 @@ fn test_invalid_property_missing_value_returns_nonzero_exit() {
 }
 
 #[test]
+fn test_nested_raw_value_payload_fails_cleanly() {
+    // RUSTSEC-2026-0650: with serde_json's `raw_value` feature enabled, nested
+    // `$serde_json::private::RawValue` objects bypass the recursion limit and
+    // overflow the stack. The feature is off in the shipped binary but on in
+    // test builds (see `[dev-dependencies]`), because any crate that depends on
+    // vex2pdf can switch it on. The input must be rejected as a normal parse
+    // error instead of killing the process.
+    let mut nested = "1".to_string();
+    for _ in 0..400 {
+        let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+            .replace('\\', "\\u005c")
+            .replace('"', "\\u0022");
+        nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+    }
+    let bom = format!(
+        r#"{{"bomFormat":"CycloneDX","specVersion":"1.5","version":1,"payload":{nested}}}"#
+    );
+
+    let temp_dir = TempDir::new().expect("Failed to create temporary directory");
+    let input = temp_dir.path().join("nested_raw_value.json");
+    fs::write(&input, bom).expect("Failed to write payload");
+
+    let output = Command::new(paths::PATH_TO_EXE)
+        .arg("-d")
+        .arg(temp_dir.path())
+        .arg(&input)
+        .output()
+        .expect("Failed to execute command");
+
+    // A stack overflow terminates the process abnormally, so the code is not 1
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "Expected a clean failure, got: {}\nstderr: {}",
+        output.status,
+        utils::bytes_to_str(&output.stderr),
+    );
+
+    let stderr = utils::bytes_to_str(&output.stderr);
+    assert!(
+        stderr.contains("failed to process"),
+        "Expected aggregate processing-failure message in stderr, got: {stderr}"
+    );
+
+    utils::assert_pdf_count(temp_dir.path(), 0);
+}
+
+#[test]
 fn test_nonexistent_input_file_fails() {
     let temp_dir = TempDir::new().expect("Failed to create temporary directory");
 
