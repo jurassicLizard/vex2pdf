@@ -21,6 +21,7 @@ The project has comprehensive test coverage across multiple levels:
 
 - **Unit Tests**: Embedded across multiple modules:
   - `src/pdf/generator.rs` - utility functions, analysis formatting
+  - `src/pdf/list.rs` - list markers at page breaks
   - `src/lib_utils/run_utils.rs`
   - `src/lib_utils/cli_args.rs`
   - `src/lib_utils/env_vars.rs`
@@ -115,8 +116,8 @@ cargo test --test integration_tests
 ```
 
 **Expected test counts:**
-- With CLI feature: 98 unit tests + 37 integration tests + 7 threading tests
-- Without CLI feature: 92 unit tests (6 CLI-specific tests skipped, integration tests not built)
+- With CLI feature: 99 unit tests + 37 integration tests + 7 threading tests
+- Without CLI feature: 93 unit tests (6 CLI-specific tests skipped, integration tests not built)
 
 ### Code Coverage
 
@@ -240,6 +241,7 @@ src/
 │   └── model/               # Data structures (FileIdentifier, FileType, etc.)
 ├── pdf/                     # PDF generation
 │   ├── generator.rs         # PdfGenerator (tightly coupled to genpdf)
+│   ├── list.rs              # Numbered and bulleted lists
 │   └── font_config.rs       # Embedded Liberation Sans fonts
 └── lib_utils/               # Utilities and configuration
     ├── config.rs            # Configuration struct
@@ -351,6 +353,9 @@ Use `release-optimized` for production binaries (smaller size, better performanc
 3. **genpdf drops words that are wider than the line**: It only wraps at spaces and gives no error. Long text
    without spaces has to be pushed in pieces, as `Utils::vector_pieces` does for CVSS vectors.
 
-4. **Logging in tests**: Integration tests expect info logs on stdout
+4. **genpdf lists lose markers at page breaks**: `OrderedList` and `UnorderedList` count a number or dash as drawn even
+   if there was no room for it. Use `List` from `src/pdf/list.rs` instead.
+
+5. **Logging in tests**: Integration tests expect info logs on stdout
    - Custom formatter routes ERROR/WARN → stderr, INFO/DEBUG → stdout
    - Debug logs stripped in release builds

@@ -9,6 +9,7 @@
 
 use crate::lib_utils::config::Config;
 use crate::pdf::font_config::FontsDir;
+use crate::pdf::list::List;
 use cyclonedx_bom::models::component::{Component, Components};
 use cyclonedx_bom::models::tool::Tools;
 use cyclonedx_bom::models::vulnerability::{Vulnerabilities, Vulnerability};
@@ -741,7 +742,7 @@ impl<'b> PdfGenerator {
             if let Some(tools) = metadata.tools.as_ref().filter(|_| show_metadata) {
                 doc.push(Paragraph::default().styled_string("Tools:", self.normal_style.bold()));
 
-                let mut ul_tools = genpdf::elements::UnorderedList::new();
+                let mut ul_tools = List::bulleted();
 
                 match tools {
                     Tools::List(tools_list) => {
@@ -963,11 +964,8 @@ impl<'b> PdfGenerator {
     }
 
     /// Builds the bullet list with the ratings of a vulnerability.
-    fn ratings_list(
-        &self,
-        ratings: Option<&VulnerabilityRatings>,
-    ) -> genpdf::elements::UnorderedList {
-        let mut list = genpdf::elements::UnorderedList::new();
+    fn ratings_list(&self, ratings: Option<&VulnerabilityRatings>) -> List {
+        let mut list = List::bulleted();
 
         for rating in ratings.iter().flat_map(|ratings| &ratings.0) {
             if let Some(lines) = self.rating_lines(rating) {
@@ -1073,7 +1071,7 @@ impl<'b> PdfGenerator {
         }
 
         if let Some(vulnerabilities) = &vex.vulnerabilities {
-            let mut vulns_ordered_list = genpdf::elements::OrderedList::new();
+            let mut vulns_ordered_list = List::numbered();
 
             // Add each vulnerability
             for vuln in &vulnerabilities.0 {
@@ -1163,7 +1161,7 @@ impl<'b> PdfGenerator {
                         );
 
                         // indented bullet points for analysis data
-                        let mut analysis_details_ul = genpdf::elements::UnorderedList::new();
+                        let mut analysis_details_ul = List::bulleted();
 
                         // handle responses if they exist
                         if let Some(responses) = &analysis.responses {

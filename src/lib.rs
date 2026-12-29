@@ -124,6 +124,7 @@ pub mod files_proc {
 pub mod pdf {
     pub mod font_config;
     pub mod generator;
+    mod list;
 }
 
 pub mod lib_utils {
