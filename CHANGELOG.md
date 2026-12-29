@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [5.0.0] - 2026-12-29
+
 Native support for CycloneDX 1.6 and 1.7. Breaking for library users only, see the
 [Migration Guide](docs/MIGRATION.md#4x-to-50). The command line is unchanged.
 

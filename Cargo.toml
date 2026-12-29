@@ -1,6 +1,6 @@
 [package]
 name = "vex2pdf"
-version = "4.1.2"
+version = "5.0.0"
 edition = "2021"
 authors = ["Salem B. <jurassic.lizard@protonmail.com>"]
 license = "MIT OR Apache-2.0"
