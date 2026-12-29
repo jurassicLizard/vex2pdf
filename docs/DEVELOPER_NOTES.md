@@ -115,8 +115,8 @@ cargo test --test integration_tests
 ```
 
 **Expected test counts:**
-- With CLI feature: 95 unit tests + 37 integration tests + 7 threading tests
-- Without CLI feature: 89 unit tests (6 CLI-specific tests skipped, integration tests not built)
+- With CLI feature: 96 unit tests + 37 integration tests + 7 threading tests
+- Without CLI feature: 90 unit tests (6 CLI-specific tests skipped, integration tests not built)
 
 ### Code Coverage
 

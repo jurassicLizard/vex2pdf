@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integration tests `test_output_goes_to_the_current_directory_by_default` and `test_startup_log_names_the_license_option`.
 
 ### Fixed
+- JSON files that start with a UTF-8 byte-order mark are read. They failed with `expected value at line 1 column 1`. OWASP Dependency-Track has produced such a file. XML files with a mark already worked.
 - Ratings without a method no longer show `N/A` if their vector tells the CVSS version. OWASP Dependency-Track 5 leaves the method out of its CVSS v4 ratings, so they appeared as `high (N/A — Source: NVD)`. A method given in the document is never changed.
 - The startup log names `--license` for the font license. It still pointed to `VEX2PDF_SHOW_OSS_LICENSES`, an environment variable that no longer exists. The API documentation and the developer notes had the same outdated hint.
 - The API documentation refers to `Config::build_with_env_cli()`. It named `Config::build()` and `Config::build_from_env_cli()`, which do not exist, and called `build_with_env_cli()` a legacy function.

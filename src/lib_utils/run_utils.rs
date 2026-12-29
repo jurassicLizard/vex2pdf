@@ -43,14 +43,21 @@ pub(crate) fn parse_vex_xml<P: AsRef<Path>>(path: P) -> Result<Bom, Box<dyn Erro
     }
 }
 
+/// UTF-8 byte-order mark. Some tools write it in front of the document.
+const UTF8_BYTE_ORDER_MARK: &[u8] = b"\xEF\xBB\xBF";
+
 /// Parses a JSON file into a CycloneDX Bom object.
 ///
 /// The spec version is taken from the `specVersion` field. Every version known to
-/// [`SpecVersion`] is supported.
+/// [`SpecVersion`] is supported. A leading byte-order mark is ignored, which RFC 8259 allows.
+/// `serde_json` would reject it. The XML parser copes with it by itself.
 pub(crate) fn parse_vex_json<P: AsRef<Path>>(path: P) -> Result<Bom, Box<dyn Error>> {
     let content = fs::read(path)?;
+    let json = content
+        .strip_prefix(UTF8_BYTE_ORDER_MARK)
+        .unwrap_or(&content);
 
-    Ok(Bom::parse_from_json(&content[..])?)
+    Ok(Bom::parse_from_json(json)?)
 }
 
 /// Constructs an output PDF path based on the input file path.
@@ -303,6 +310,29 @@ mod tests {
         .expect_err("foreign namespace must be rejected");
 
         assert!(error.contains("not-cyclonedx"), "got: {error}");
+    }
+
+    #[test]
+    fn test_leading_byte_order_mark_is_ignored() {
+        let artifacts = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/test_artifacts/bom_src/");
+        let json = format!("{artifacts}run_test/bom_vdr_minimal_with_vulns.json");
+        let xml = format!("{artifacts}run_test_xml/bom_xml_vdr_simple.xml");
+
+        let with_mark = |path: &str| {
+            let file = NamedTempFile::new().unwrap();
+            let content = [UTF8_BYTE_ORDER_MARK, &fs::read(path).unwrap()].concat();
+            fs::write(file.path(), content).unwrap();
+            file
+        };
+
+        assert_eq!(
+            parse_vex_json(with_mark(&json).path()).unwrap(),
+            parse_vex_json(&json).unwrap()
+        );
+        assert_eq!(
+            parse_vex_xml(with_mark(&xml).path()).unwrap(),
+            parse_vex_xml(&xml).unwrap()
+        );
     }
 
     #[test]
