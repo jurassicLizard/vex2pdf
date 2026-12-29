@@ -42,6 +42,14 @@ pub struct CliArgs {
     #[arg(short='c', long, env=EnvVarNames::ShowComponentList.as_str())]
     pub show_components: Option<bool>,
 
+    /// Shows the score of each rating, off by default
+    #[arg(long, env=EnvVarNames::ShowCvssScore.as_str())]
+    pub show_cvss_score: Option<bool>,
+
+    /// Shows the vector of each rating, off by default
+    #[arg(long, env=EnvVarNames::ShowCvssVector.as_str())]
+    pub show_cvss_vector: Option<bool>,
+
     /// Sets the directory where the parser should output the files
     #[arg(short='d', long="output-dir", env=EnvVarNames::OutputDir.as_str())]
     pub output_dir: Option<PathBuf>,

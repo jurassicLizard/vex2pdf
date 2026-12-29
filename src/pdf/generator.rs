@@ -12,6 +12,9 @@ use crate::pdf::font_config::FontsDir;
 use cyclonedx_bom::models::component::{Component, Components};
 use cyclonedx_bom::models::tool::Tools;
 use cyclonedx_bom::models::vulnerability_analysis::{ImpactAnalysisResponse, ImpactAnalysisState};
+use cyclonedx_bom::models::vulnerability_rating::{
+    ScoreMethod, VulnerabilityRating, VulnerabilityRatings,
+};
 use cyclonedx_bom::prelude::Bom;
 use genpdf::elements::Paragraph;
 use genpdf::style::{Color, Style, StyledString};
@@ -322,6 +325,46 @@ impl Utils {
         ));
 
         parts
+    }
+
+    /// Recognises the scoring method from the vector, for ratings that do not name it.
+    ///
+    /// OWASP Dependency-Track 5 leaves the method out of its CVSS v4 ratings. CVSS states its
+    /// version at the start of the vector from 3.0 on. A CVSS v2 vector has no such prefix, but
+    /// it is the only version with the `Au` (authentication) metric.
+    fn method_from_vector(vector: &str) -> Option<ScoreMethod> {
+        let vector = vector.trim().trim_start_matches('(').trim_end_matches(')');
+
+        if vector.starts_with("CVSS:4.0/") {
+            Some(ScoreMethod::CVSSv4)
+        } else if vector.starts_with("CVSS:3.1/") {
+            Some(ScoreMethod::CVSSv31)
+        } else if vector.starts_with("CVSS:3.0/") {
+            Some(ScoreMethod::CVSSv3)
+        } else if vector.starts_with("AV:") && vector.contains("/Au:") {
+            Some(ScoreMethod::CVSSv2)
+        } else {
+            None
+        }
+    }
+
+    /// Splits a vector into pieces that may be wrapped onto separate lines, after each slash.
+    ///
+    /// genpdf only wraps between words and silently drops a word that is wider than the line. A
+    /// piece without slashes is therefore cut at a length that fits on any line.
+    fn vector_pieces(vector: &str) -> Vec<String> {
+        const MAX_PIECE_LEN: usize = 40;
+
+        vector
+            .split_inclusive('/')
+            .flat_map(|metric| {
+                let chars: Vec<char> = metric.chars().collect();
+                chars
+                    .chunks(MAX_PIECE_LEN)
+                    .map(|chunk| chunk.iter().collect())
+                    .collect::<Vec<String>>()
+            })
+            .collect()
     }
 }
 
@@ -694,6 +737,96 @@ impl<'b> PdfGenerator {
             Self::get_default_pdf_meta_name()
         }
     }
+
+    /// Builds the bullet list with the ratings of a vulnerability.
+    fn ratings_list(
+        &self,
+        ratings: Option<&VulnerabilityRatings>,
+    ) -> genpdf::elements::UnorderedList {
+        let mut list = genpdf::elements::UnorderedList::new();
+
+        for rating in ratings.iter().flat_map(|ratings| &ratings.0) {
+            if let Some(lines) = self.rating_lines(rating) {
+                let mut entry = genpdf::elements::LinearLayout::vertical();
+                for line in lines {
+                    entry.push(Paragraph::from(line));
+                }
+                list.push(entry);
+            }
+        }
+
+        list
+    }
+
+    /// Builds the lines of a single rating: the severity with its method and source and, if the
+    /// user wants them, the score and the vector.
+    ///
+    /// Returns `None` if there is nothing to show. That is the case for a rating without a
+    /// severity, unless it has a score or a vector that is switched on.
+    fn rating_lines(&self, rating: &VulnerabilityRating) -> Option<Vec<Vec<StyledString>>> {
+        let vector = rating.vector.as_ref().filter(|v| !v.is_empty());
+        let shown_score = rating
+            .score
+            .as_ref()
+            .filter(|_| self.config.show_cvss_score);
+        let shown_vector = vector.filter(|_| self.config.show_cvss_vector);
+
+        if rating.severity.is_none() && shown_score.is_none() && shown_vector.is_none() {
+            return None;
+        }
+
+        let severity = rating
+            .severity
+            .as_ref()
+            .map_or_else(|| "N/A".to_string(), |severity| severity.to_string());
+        let method = rating
+            .score_method
+            .clone()
+            .or_else(|| vector.and_then(|v| Utils::method_from_vector(v)))
+            .map_or_else(|| "N/A".to_string(), |method| method.to_string());
+
+        let mut severity_line = vec![
+            StyledString::new("Severity: ", self.indent_style.bold()),
+            StyledString::new(format!("{severity} ({method}"), self.indent_style),
+        ];
+
+        if let Some(score) = shown_score {
+            // the debug format keeps the decimal of whole numbers, 10.0 instead of 10
+            severity_line.push(StyledString::new(
+                format!(" — Score: {:?}", score.to_f32()),
+                self.indent_style,
+            ));
+        }
+
+        if let Some(source_name) = rating
+            .vulnerability_source
+            .as_ref()
+            .and_then(|source| source.name.as_ref())
+        {
+            severity_line.push(StyledString::new(" — Source: ", self.indent_style));
+            severity_line.push(StyledString::new(
+                source_name.to_string(),
+                self.indent_style,
+            ));
+        }
+
+        severity_line.push(StyledString::new(")", self.indent_style));
+
+        let mut lines = vec![severity_line];
+
+        if let Some(vector) = shown_vector {
+            let vector_style = self.version_style.with_font_size(8);
+            lines.push(
+                Utils::vector_pieces(vector)
+                    .into_iter()
+                    .map(|piece| StyledString::new(piece, vector_style))
+                    .collect(),
+            );
+        }
+
+        Some(lines)
+    }
+
     /// Internal helper function specific for the Vulnerabilities section
     fn render_vulns(
         &self,
@@ -785,48 +918,8 @@ impl<'b> PdfGenerator {
                 // Line break after the CVE entry section
                 vuln_layout.push(genpdf::elements::Break::new(0.5));
 
-                let mut ratings_list = genpdf::elements::UnorderedList::new();
-
-                if let Some(ratings) = &vuln.vulnerability_ratings {
-                    for rating in &ratings.0 {
-                        let rating_method = if let Some(method) = &rating.score_method {
-                            method.to_string()
-                        } else {
-                            "N/A".to_string()
-                        };
-
-                        let source_str: Option<String> =
-                            rating.vulnerability_source.as_ref().and_then(|source| {
-                                source
-                                    .name
-                                    .as_ref()
-                                    .map(|source_name| source_name.to_string())
-                            });
-
-                        if let Some(severity) = &rating.severity {
-                            // add Severity ratings and sources
-
-                            let mut severity_par = Paragraph::default()
-                                .styled_string("Severity: ", self.indent_style.bold())
-                                .styled_string(
-                                    format!("{severity} ({rating_method}"),
-                                    self.indent_style,
-                                );
-
-                            if let Some(source_name) = source_str {
-                                severity_par = severity_par
-                                    .styled_string(" — Source: ", self.indent_style)
-                                    .styled_string(source_name, self.indent_style);
-                            }
-
-                            severity_par = severity_par.styled_string(")", self.indent_style);
-                            ratings_list.push(severity_par);
-                        }
-                    }
-                }
-
                 // add our ratings list to the vuln layout
-                vuln_layout.push(ratings_list);
+                vuln_layout.push(self.ratings_list(vuln.vulnerability_ratings.as_ref()));
 
                 // add analysis results if they exist
                 if let Some(analysis) = &vuln.vulnerability_analysis {
@@ -1633,5 +1726,114 @@ mod tests {
                 "libdelta (via bundle-w: 3.0)",
             ]
         );
+    }
+
+    // --- ratings --------------------------------------------------------------
+
+    const RATING_VARIANTS_JSON: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_rating_variants.json"
+    );
+
+    fn rating_variants() -> cyclonedx_bom::models::vulnerability::Vulnerabilities {
+        parse_vex_json(RATING_VARIANTS_JSON)
+            .expect("Failed to parse rating variants")
+            .vulnerabilities
+            .expect("The fixture has vulnerabilities")
+    }
+
+    /// Text of every rating shown for the vulnerability at `index`
+    fn shown_ratings(config: Config, index: usize) -> Vec<String> {
+        let generator = PdfGenerator::new(Arc::new(config));
+        rating_variants().0[index]
+            .vulnerability_ratings
+            .iter()
+            .flat_map(|ratings| &ratings.0)
+            .filter_map(|rating| generator.rating_lines(rating))
+            .map(|lines| {
+                lines
+                    .iter()
+                    .map(|line| line.iter().map(|part| part.s.as_str()).collect::<String>())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn test_method_from_vector() {
+        for (vector, expected) in [
+            ("CVSS:4.0/AV:N/AC:L", Some(ScoreMethod::CVSSv4)),
+            ("CVSS:3.1/AV:N/AC:L", Some(ScoreMethod::CVSSv31)),
+            ("CVSS:3.0/AV:N/AC:L", Some(ScoreMethod::CVSSv3)),
+            ("AV:N/AC:L/Au:N/C:P", Some(ScoreMethod::CVSSv2)),
+            ("(AV:N/AC:L/Au:N/C:P)", Some(ScoreMethod::CVSSv2)),
+            // v3 metrics without the mandatory prefix, a future version, OWASP, nonsense
+            ("AV:N/AC:L/PR:N/UI:N", None),
+            ("CVSS:5.0/AV:N/Au:N", None),
+            ("SL:1/M:4/O:4/S:9", None),
+            ("", None),
+        ] {
+            assert_eq!(Utils::method_from_vector(vector), expected, "{vector}");
+        }
+    }
+
+    #[test]
+    fn test_vector_pieces_keep_every_character() {
+        let long_metric = "é".repeat(100);
+        for vector in ["CVSS:3.1/AV:N/AC:L", "no-slash", "/", "", &long_metric] {
+            let pieces = Utils::vector_pieces(vector);
+            assert_eq!(pieces.concat(), vector);
+            assert!(pieces.iter().all(|piece| piece.chars().count() <= 40));
+        }
+        assert_eq!(
+            Utils::vector_pieces("CVSS:3.1/AV:N/AC:L"),
+            ["CVSS:3.1/", "AV:N/", "AC:L"]
+        );
+    }
+
+    #[test]
+    fn test_ratings_by_default() {
+        let shown = |index| shown_ratings(Config::default(), index);
+
+        assert_eq!(
+            shown(0),
+            [
+                "Severity: critical (CVSSv4 — Source: NVD)",
+                "Severity: high (CVSSv31 — Source: NVD)"
+            ]
+        );
+        assert_eq!(shown(2), ["Severity: high (CVSSv2)"]);
+        // neither a method nor a vector to read it from
+        assert_eq!(shown(5), ["Severity: low (N/A)"]);
+        // no severity, so there is nothing to show
+        assert!(shown(3).is_empty());
+        assert!(shown(4).is_empty());
+        assert!(shown(6).is_empty());
+    }
+
+    #[test]
+    fn test_ratings_with_score() {
+        let shown = |index| shown_ratings(Config::default().show_cvss_score(true), index);
+
+        assert_eq!(shown(2), ["Severity: high (CVSSv2 — Score: 10.0)"]);
+        assert_eq!(
+            shown(3),
+            ["Severity: N/A (CVSSv31 — Score: 5.3 — Source: NVD)"]
+        );
+        // has only a vector, which is still switched off
+        assert!(shown(4).is_empty());
+    }
+
+    #[test]
+    fn test_ratings_with_vector() {
+        let shown = |index| shown_ratings(Config::default().show_cvss_vector(true), index);
+
+        assert_eq!(
+            shown(4),
+            ["Severity: N/A (CVSSv3)\nCVSS:3.0/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"]
+        );
+        // has only a score, which is still switched off
+        assert!(shown(3).is_empty());
     }
 }

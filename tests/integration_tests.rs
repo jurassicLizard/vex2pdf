@@ -234,6 +234,65 @@ fn test_components_section_suppressed_when_show_components_is_off() {
 }
 
 // ============================================================================
+// Report detail settings
+// ============================================================================
+
+/// Renders the rating variants with the given arguments and environment variables and compares
+/// the result with the reference PDF `bom_vdr_with_rating_variants_<suffix>.pdf`.
+///
+/// The batch tests render this fixture with default settings, so every other setting needs an
+/// input name, and thereby a checksum, of its own.
+fn assert_rating_variants_match(suffix: &str, args: &[&str], envs: &[(&str, &str)]) {
+    let temp_input_dir = TempDir::new().expect("Failed to create temp input dir");
+    let temp_output_dir = TempDir::new().expect("Failed to create temp output dir");
+    let name = format!("bom_vdr_with_rating_variants_{suffix}");
+
+    let input_path = temp_input_dir.path().join(format!("{name}.json"));
+    fs::copy(paths::BOM_VDR_WITH_RATING_VARIANTS, &input_path)
+        .expect("Failed to copy rating variants fixture");
+
+    let output = Command::new(paths::PATH_TO_EXE)
+        .arg("-d")
+        .arg(temp_output_dir.path())
+        .args(args)
+        .envs(envs.iter().copied())
+        .arg(&input_path)
+        .output()
+        .expect("Failed to execute command");
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        utils::bytes_to_str(&output.stderr)
+    );
+
+    let generated_pdf = temp_output_dir.path().join(format!("{name}.pdf"));
+    utils::assert_pdf_created(&generated_pdf);
+    utils::assert_pdf_checksum_matches(&generated_pdf);
+}
+
+#[test]
+fn test_scores_and_vectors_shown_via_cli() {
+    assert_rating_variants_match(
+        "cvss",
+        &["--show-cvss-score", "true", "--show-cvss-vector", "true"],
+        &[],
+    );
+}
+
+#[test]
+fn test_scores_and_vectors_shown_via_env() {
+    assert_rating_variants_match(
+        "cvss",
+        &[],
+        &[
+            ("VEX2PDF_SHOW_CVSS_SCORE", "true"),
+            ("VEX2PDF_SHOW_CVSS_VECTOR", "true"),
+        ],
+    );
+}
+
+// ============================================================================
 // Batch Processing Tests
 // ============================================================================
 

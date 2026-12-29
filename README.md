@@ -94,7 +94,7 @@ Built for automated security reporting in CI/CD pipelines and containerised work
 Whatever the source document provides is rendered; sections with no data are omitted:
 
 - Document metadata, timestamps, and the tools that generated the document
-- Vulnerability details with severity ratings and their sources
+- Vulnerability details with severity ratings and their sources, [on demand](#severity-ratings) with score and vector
 - Component-vulnerability correlation through the `affected` property (VDR)
 - Exploitability assessments and risk context (VEX)
 - Component inventories and dependencies (BOM/SBOM), including nested assemblies
@@ -127,6 +127,22 @@ CycloneDX analysis data is colour-coded for quick risk assessment.
 When present, the analysis block follows each vulnerability's description and carries its **state**,
 **response** actions (as a bracketed list), the **justification** for "Not Affected" determinations
 (e.g. "Code Not Reachable", "Protected By Compiler"), and the free-text **details** of the assessment.
+
+### Severity Ratings
+
+Each rating is one line with its severity, method and source. Two settings add the score and the vector:
+
+```
+– Severity: high (CVSSv31 — Source: NVD)                    default
+– Severity: high (CVSSv31 — Score: 7.5 — Source: NVD)       VEX2PDF_SHOW_CVSS_SCORE=true
+  CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H              VEX2PDF_SHOW_CVSS_VECTOR=true
+```
+
+- Both settings apply to every method, not only to CVSS. The values are shown as they are in the document.
+- If a rating does not name its method, vex2pdf reads the CVSS version from the vector. OWASP Dependency-Track 5
+  leaves the method out of its CVSS v4 ratings. Without a CVSS vector, the report shows `N/A`.
+- A rating without a severity is left out, unless it has a score or a vector that is switched on. Its severity
+  is then shown as `N/A`.
 
 ### Nested Components (Assemblies)
 
@@ -271,6 +287,12 @@ Options:
   -c, --show-components <SHOW_COMPONENTS>
           Controls whether the component list is shown [env: VEX2PDF_SHOW_COMPONENTS=]
           [possible values: true, false]
+      --show-cvss-score <SHOW_CVSS_SCORE>
+          Shows the score of each rating, off by default [env: VEX2PDF_SHOW_CVSS_SCORE=]
+          [possible values: true, false]
+      --show-cvss-vector <SHOW_CVSS_VECTOR>
+          Shows the vector of each rating, off by default [env: VEX2PDF_SHOW_CVSS_VECTOR=]
+          [possible values: true, false]
   -d, --output-dir <OUTPUT_DIR>
           Sets the directory where the parser should output the files [env: VEX2PDF_OUTPUT_DIR=]
   -j, --max-jobs <MAX_JOBS>
@@ -292,6 +314,7 @@ vex2pdf my-bom.json                              # one file
 vex2pdf /path/to/bom/files/                      # a directory
 vex2pdf my-bom.json -d /path/to/output/          # choose the output directory
 vex2pdf -c false                                 # hide the components list
+vex2pdf --show-cvss-score true --show-cvss-vector true   # ratings with score and vector
 vex2pdf -t "Security Vulnerability Assessment"   # custom report title
 vex2pdf --max-jobs 1 my-bom.json                 # single-threaded
 vex2pdf my-bom.json -d ./reports/ -t "Q4 Security Report"
@@ -315,6 +338,8 @@ environment variables.
 | `VEX2PDF_PDF_META_NAME` | Override the PDF metadata title | Default metadata title | `VEX2PDF_PDF_META_NAME="VEX Report - Company XYZ"` |
 | `VEX2PDF_PURE_BOM_NOVULNS` | Treat the file as a component list only, ignoring vulnerabilities | `false` | `VEX2PDF_PURE_BOM_NOVULNS=true` |
 | `VEX2PDF_SHOW_COMPONENTS` | Show the component list after the vulnerability list | `true` | `VEX2PDF_SHOW_COMPONENTS=false` |
+| `VEX2PDF_SHOW_CVSS_SCORE` | Show the [score](#severity-ratings) of each rating | `false` | `VEX2PDF_SHOW_CVSS_SCORE=true` |
+| `VEX2PDF_SHOW_CVSS_VECTOR` | Show the [vector](#severity-ratings) of each rating | `false` | `VEX2PDF_SHOW_CVSS_VECTOR=true` |
 | `VEX2PDF_MAX_JOBS` | Maximum concurrent processing jobs | Unset (max parallelism) | `VEX2PDF_MAX_JOBS=4` |
 
 Two of these need a little more explanation:

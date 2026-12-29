@@ -1,0 +1,44 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7d1f5f0a-3c5e-4b8e-9a51-2f6f6f0f8c11",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-29T10:00:00Z",
+    "tools": [{"vendor": "Example", "name": "Example Scanner", "version": "5.2.3"}],
+    "component": {"type": "application", "bom-ref": "app", "name": "rating-demo", "version": "1.0.0"}
+  },
+  "components": [
+    {"type": "library", "bom-ref": "libalpha", "name": "libalpha", "version": "1.2.3"}
+  ],
+  "vulnerabilities": [
+    {"id": "EXAMPLE-0001", "description": "CVSS v4 rating without a method, next to a complete v3.1 rating.",
+     "ratings": [
+       {"source": {"name": "NVD"}, "score": 9.3, "severity": "critical", "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"},
+       {"source": {"name": "NVD"}, "score": 7.5, "severity": "high", "method": "CVSSv31", "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"}],
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0002", "description": "CVSS v4 rating without a method, with a full-length vector.",
+     "ratings": [
+       {"source": {"name": "GITHUB"}, "score": 6.9, "severity": "medium", "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:L/SC:L/SI:L/SA:L/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"}],
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0003", "description": "CVSS v2 rating without a method. The vector has no version prefix.",
+     "ratings": [{"score": 10.0, "severity": "high", "vector": "(AV:N/AC:L/Au:N/C:C/I:C/A:C)"}],
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0004", "description": "Score and method, but no severity.",
+     "ratings": [{"source": {"name": "NVD"}, "score": 5.3, "method": "CVSSv31"}],
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0005", "description": "Vector only.",
+     "ratings": [{"vector": "CVSS:3.0/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:N/A:N"}],
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0006", "description": "Severity only.",
+     "ratings": [{"severity": "low"}],
+     "analysis": {"state": "not_affected", "justification": "code_not_reachable"},
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0007", "description": "No ratings at all.",
+     "affects": [{"ref": "libalpha"}]},
+    {"id": "EXAMPLE-0008", "description": "OWASP risk rating.",
+     "ratings": [{"source": {"name": "Example Inc"}, "score": 4.625, "severity": "medium", "method": "OWASP", "vector": "SL:1/M:4/O:4/S:9/ED:7/EE:3/A:4/ID:3/LC:9/LI:1/LAV:1/LAC:1/FD:1/RD:1/NC:2/PV:3"}],
+     "analysis": {"state": "resolved", "response": ["update"]},
+     "affects": [{"ref": "libalpha"}]}
+  ]
+}

@@ -24,6 +24,10 @@ pub enum EnvVarNames {
     PureBomNoVulns,
     /// Controls whether to show the list of components after the vulnerabilities; the default is `true`
     ShowComponentList,
+    /// Controls whether the score of each rating is shown; the default is `false`
+    ShowCvssScore,
+    /// Controls whether the vector of each rating is shown; the default is `false`
+    ShowCvssVector,
     /// Working path which could be a dir in which case the tool will automatically scan all files in that directory with only one depth level
     /// or it could be a file in which case that single file is converted. This is optional and set by default to the working directory
     WorkingPath,
@@ -47,6 +51,8 @@ impl EnvVarNames {
             EnvVarNames::PdfName => "VEX2PDF_PDF_META_NAME",
             EnvVarNames::PureBomNoVulns => "VEX2PDF_PURE_BOM_NOVULNS",
             EnvVarNames::ShowComponentList => "VEX2PDF_SHOW_COMPONENTS",
+            EnvVarNames::ShowCvssScore => "VEX2PDF_SHOW_CVSS_SCORE",
+            EnvVarNames::ShowCvssVector => "VEX2PDF_SHOW_CVSS_VECTOR",
             EnvVarNames::OutputDir => "VEX2PDF_OUTPUT_DIR",
             EnvVarNames::WorkingPath => "VEX2PDF_WORKING_PATH",
             EnvVarNames::MaxJobs => "VEX2PDF_MAX_JOBS",

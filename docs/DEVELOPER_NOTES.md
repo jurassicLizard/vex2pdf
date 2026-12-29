@@ -115,8 +115,8 @@ cargo test --test integration_tests
 ```
 
 **Expected test counts:**
-- With CLI feature: 86 unit tests + 33 integration tests + 7 threading tests
-- Without CLI feature: 80 unit tests (6 CLI-specific tests skipped, integration tests not built)
+- With CLI feature: 92 unit tests + 35 integration tests + 7 threading tests
+- Without CLI feature: 86 unit tests (6 CLI-specific tests skipped, integration tests not built)
 
 ### Code Coverage
 
@@ -332,31 +332,6 @@ Use `release-optimized` for production binaries (smaller size, better performanc
 - Add tests for Processor and related types
 - Introduce PDF renderer trait system (v0.10.0 or v1.0.0)
 - Evaluate migration from genpdf to typst
-- Configurable report details, see below
-
-#### Configurable Report Details
-
-To be planned separately, for a release of its own. Reports leave out some data that is already read.
-Showing all of it would bloat the document, so **each item gets its own environment variable** and
-whoever creates the report chooses what it shows.
-
-Items to add:
-- CVSS score and CVSS vector of each rating
-- `firstIssued` and `lastUpdated` of an analysis: when an assessment was first made and when it last changed
-
-What is known so far:
-- `cyclonedx-bom` reads all four values. Only rendering and settings are missing.
-- Ratings are drawn in `render_vulns` (`src/pdf/generator.rs`). A rating without a severity is left out of
-  the report today, even if it has a score and a vector.
-- A full CVSS 4.0 vector does not fit on one line, and genpdf silently drops a word that is too long. The
-  vector has to be broken at the slashes.
-- `VEX2PDF_SHOW_COMPONENTS` is the pattern to follow: a variant in `EnvVarNames`, a field and a builder
-  method in `Config`, and a CLI argument. All three types are `#[non_exhaustive]` since 5.0.0, so this fits
-  in a minor release.
-- Whatever is shown by default changes nearly all reference PDFs.
-
-Still open: the variable names, whether one main switch groups them, the defaults, and whether each item
-also gets a CLI argument.
 
 ### Known Quirks
 
@@ -373,6 +348,9 @@ also gets a CLI argument.
 2. **Embedded fonts**: Liberation Sans bundled in binary (no runtime dependency)
    - License displayed via `vex2pdf --license`
 
-3. **Logging in tests**: Integration tests expect info logs on stdout
+3. **genpdf drops words that are wider than the line**: It only wraps at spaces and gives no error. Long text
+   without spaces has to be pushed in pieces, as `Utils::vector_pieces` does for CVSS vectors.
+
+4. **Logging in tests**: Integration tests expect info logs on stdout
    - Custom formatter routes ERROR/WARN → stderr, INFO/DEBUG → stdout
    - Debug logs stripped in release builds

@@ -71,6 +71,8 @@
 //! - [`file_types_to_process()`](Config::file_types_to_process) - Control JSON/XML processing
 //! - [`pure_bom_novulns()`](Config::pure_bom_novulns) - Treat as pure BOM
 //! - [`show_components()`](Config::show_components) - Show/hide components list
+//! - [`show_cvss_score()`](Config::show_cvss_score) - Show/hide the score of each rating
+//! - [`show_cvss_vector()`](Config::show_cvss_vector) - Show/hide the vector of each rating
 //! - [`report_title()`](Config::report_title) - Custom report title
 //! - [`pdf_meta_name()`](Config::pdf_meta_name) - Custom PDF metadata
 //! - [`max_jobs()`](Config::max_jobs) - Set concurrent job limit
@@ -139,6 +141,8 @@ pub struct Config {
     pub file_types_to_process: Option<HashMap<InputFileType, bool>>,
     pub pure_bom_novulns: bool,
     pub show_components: bool,
+    pub show_cvss_score: bool,
+    pub show_cvss_vector: bool,
     pub report_title: Option<String>,
     pub pdf_meta_name: Option<String>,
     pub max_jobs: Option<u8>,
@@ -211,6 +215,12 @@ impl Config {
         let show_comps = args
             .show_components
             .unwrap_or(EnvVarNames::ShowComponentList.is_on_or_unset());
+        let show_cvss_score = args
+            .show_cvss_score
+            .unwrap_or(EnvVarNames::ShowCvssScore.is_on());
+        let show_cvss_vector = args
+            .show_cvss_vector
+            .unwrap_or(EnvVarNames::ShowCvssVector.is_on());
         let report_title_override = args
             .report_title
             .map(Some)
@@ -248,6 +258,8 @@ impl Config {
             file_types_to_process: Some(file_types_to_process),
             pure_bom_novulns: show_pure_bom_novulns,
             show_components: show_comps,
+            show_cvss_score,
+            show_cvss_vector,
             report_title: report_title_override,
             pdf_meta_name: pdf_meta_name_override,
             max_jobs,
@@ -364,6 +376,36 @@ impl Config {
         self
     }
 
+    /// Controls whether the score of each rating is shown. Off by default.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use vex2pdf::lib_utils::config::Config;
+    ///
+    /// let config = Config::default()
+    ///     .show_cvss_score(true);  // Show scores
+    /// ```
+    pub fn show_cvss_score(mut self, show: bool) -> Self {
+        self.show_cvss_score = show;
+        self
+    }
+
+    /// Controls whether the vector of each rating is shown. Off by default.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use vex2pdf::lib_utils::config::Config;
+    ///
+    /// let config = Config::default()
+    ///     .show_cvss_vector(true);  // Show vectors
+    /// ```
+    pub fn show_cvss_vector(mut self, show: bool) -> Self {
+        self.show_cvss_vector = show;
+        self
+    }
+
     /// Sets a custom report title for the PDF.
     ///
     /// # Examples
@@ -429,6 +471,8 @@ impl Default for Config {
     /// - **show_novulns_msg**: `true` - Display "No Vulnerabilities" message when applicable
     /// - **file_types_to_process**: Both JSON and XML processing enabled (`true`)
     /// - **show_components**: `true` - Include component information in reports
+    /// - **show_cvss_score**: `false` - Leave out the score of each rating
+    /// - **show_cvss_vector**: `false` - Leave out the vector of each rating
     /// - **report_title**: Default report title from `get_default_report_title()`
     /// - **pdf_meta_name**: Default PDF metadata name from `get_default_pdf_meta_name()`
     ///
@@ -476,6 +520,8 @@ impl Default for Config {
             file_types_to_process: Some(file_types_to_process),
             pure_bom_novulns: false,
             show_components: true,
+            show_cvss_score: false,
+            show_cvss_vector: false,
             report_title: Some(Self::get_default_report_title().to_string()),
             pdf_meta_name: Some(Self::get_default_pdf_meta_name().to_string()),
             max_jobs: None,
@@ -518,6 +564,15 @@ mod tests {
     }
 
     #[test]
+    fn test_builder_report_details() {
+        let config = Config::default()
+            .show_cvss_score(true)
+            .show_cvss_vector(true);
+        assert!(config.show_cvss_score);
+        assert!(config.show_cvss_vector);
+    }
+
+    #[test]
     fn test_builder_report_title() {
         let config = Config::default().report_title("Custom Title");
         assert_eq!(config.report_title, Some("Custom Title".to_string()));
@@ -557,6 +612,8 @@ mod tests {
         assert_eq!(config.show_novulns_msg, true);
         assert_eq!(config.show_components, true);
         assert_eq!(config.pure_bom_novulns, false);
+        assert!(!config.show_cvss_score);
+        assert!(!config.show_cvss_vector);
         assert!(config.working_path.exists());
     }
 

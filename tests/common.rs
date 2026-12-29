@@ -92,6 +92,12 @@ pub mod paths {
         "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_property_without_value.json"
     );
 
+    // Ratings in every combination of severity, score, method and vector
+    pub const BOM_VDR_WITH_RATING_VARIANTS: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_rating_variants.json"
+    );
+
     // XML test files
     pub const BOM_VDR_WITH_GHSA_ENTRIES_XML: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),

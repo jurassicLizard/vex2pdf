@@ -8,10 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Settings that show the score and the vector of each rating, both off by default: `VEX2PDF_SHOW_CVSS_SCORE` / `--show-cvss-score` and `VEX2PDF_SHOW_CVSS_VECTOR` / `--show-cvss-vector`. With them, ratings that have a score or a vector but no severity appear in the report too.
+- `Config` has a field and a builder method for each of these settings.
+- Test fixtures `bom_vdr_with_rating_variants.json` and `bom_xml_vdr_with_rating_variants.xml`, with ratings that lack a method, a severity or both.
 - README: `VEX2PDF_JSON` and `VEX2PDF_XML`, which switch off one input format each. They were never documented.
 - Integration tests `test_output_goes_to_the_current_directory_by_default` and `test_startup_log_names_the_license_option`.
 
 ### Fixed
+- Ratings without a method no longer show `N/A` if their vector tells the CVSS version. OWASP Dependency-Track 5 leaves the method out of its CVSS v4 ratings, so they appeared as `high (N/A — Source: NVD)`. A method given in the document is never changed.
 - The startup log names `--license` for the font license. It still pointed to `VEX2PDF_SHOW_OSS_LICENSES`, an environment variable that no longer exists. The API documentation and the developer notes had the same outdated hint.
 - The API documentation refers to `Config::build_with_env_cli()`. It named `Config::build()` and `Config::build_from_env_cli()`, which do not exist, and called `build_with_env_cli()` a legacy function.
 - README: without `--output-dir`, PDFs are written to the current directory. Since 4.1.2 the README said next to the input file. The behaviour itself has not changed.
