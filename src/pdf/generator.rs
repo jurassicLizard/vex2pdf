@@ -11,9 +11,10 @@ use crate::lib_utils::config::Config;
 use crate::pdf::font_config::FontsDir;
 use cyclonedx_bom::models::component::{Component, Components};
 use cyclonedx_bom::models::tool::Tools;
+use cyclonedx_bom::models::vulnerability::{Vulnerabilities, Vulnerability};
 use cyclonedx_bom::models::vulnerability_analysis::{ImpactAnalysisResponse, ImpactAnalysisState};
 use cyclonedx_bom::models::vulnerability_rating::{
-    ScoreMethod, VulnerabilityRating, VulnerabilityRatings,
+    ScoreMethod, Severity, VulnerabilityRating, VulnerabilityRatings,
 };
 use cyclonedx_bom::prelude::Bom;
 use genpdf::elements::Paragraph;
@@ -366,6 +367,117 @@ impl Utils {
             })
             .collect()
     }
+
+    /// The highest severity any rating of the vulnerability states, `Unknown` if there is none.
+    fn highest_severity(vuln: &Vulnerability) -> SeverityLevel {
+        vuln.vulnerability_ratings
+            .iter()
+            .flat_map(|ratings| &ratings.0)
+            .filter_map(|rating| rating.severity.as_ref())
+            .map(SeverityLevel::from)
+            .max()
+            .unwrap_or(SeverityLevel::Unknown)
+    }
+
+    /// Counts each vulnerability once, under its highest severity. The result starts with the
+    /// most severe level and contains every level, also those with a count of zero.
+    fn count_by_severity(vulnerabilities: &Vulnerabilities) -> Vec<(SeverityLevel, usize)> {
+        let levels: Vec<SeverityLevel> = vulnerabilities
+            .0
+            .iter()
+            .map(Self::highest_severity)
+            .collect();
+
+        SeverityLevel::ALL
+            .iter()
+            .map(|level| (*level, levels.iter().filter(|l| *l == level).count()))
+            .collect()
+    }
+
+    /// Counts the vulnerabilities whose analysis says that nothing is left to do: not affected,
+    /// false positive or resolved.
+    fn count_settled(vulnerabilities: &Vulnerabilities) -> usize {
+        vulnerabilities
+            .0
+            .iter()
+            .filter_map(|vuln| vuln.vulnerability_analysis.as_ref()?.state.as_ref())
+            .filter(|state| {
+                matches!(
+                    state,
+                    ImpactAnalysisState::NotAffected
+                        | ImpactAnalysisState::FalsePositive
+                        | ImpactAnalysisState::Resolved
+                        | ImpactAnalysisState::ResolvedWithPedigree
+                )
+            })
+            .count()
+    }
+}
+
+/// Severity of a vulnerability in the executive summary, ordered from least to most severe.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum SeverityLevel {
+    Unknown,
+    None,
+    Info,
+    Low,
+    Medium,
+    High,
+    Critical,
+}
+
+impl SeverityLevel {
+    /// All levels in the order they are displayed
+    const ALL: [Self; 7] = [
+        Self::Critical,
+        Self::High,
+        Self::Medium,
+        Self::Low,
+        Self::Info,
+        Self::None,
+        Self::Unknown,
+    ];
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Critical => "Critical",
+            Self::High => "High",
+            Self::Medium => "Medium",
+            Self::Low => "Low",
+            Self::Info => "Info",
+            Self::None => "None",
+            Self::Unknown => "Unknown",
+        }
+    }
+
+    fn color(self) -> Color {
+        match self {
+            Self::Critical => Color::Rgb(139, 0, 0), // Dark red
+            Self::High => Color::Rgb(178, 34, 34),   // Firebrick red
+            Self::Medium => Color::Rgb(255, 140, 0), // Dark orange
+            Self::Low => Color::Rgb(70, 130, 180),   // Steel blue
+            Self::Info | Self::None | Self::Unknown => Color::Rgb(128, 128, 128), // Gray
+        }
+    }
+
+    /// `Info` and `None` are rare, so they only get a column if there is something to count
+    fn hidden_when_zero(self) -> bool {
+        matches!(self, Self::Info | Self::None)
+    }
+}
+
+impl From<&Severity> for SeverityLevel {
+    fn from(severity: &Severity) -> Self {
+        match severity {
+            Severity::Critical => Self::Critical,
+            Severity::High => Self::High,
+            Severity::Medium => Self::Medium,
+            Severity::Low => Self::Low,
+            Severity::Info => Self::Info,
+            Severity::None => Self::None,
+            Severity::Unknown | Severity::UndefinedSeverity(_) => Self::Unknown,
+        }
+    }
 }
 
 /// One assembly a nested component is contained in.
@@ -584,8 +696,14 @@ impl<'b> PdfGenerator {
         doc.push(Paragraph::default().styled_string(document_title, self.title_style));
         doc.push(genpdf::elements::Break::new(1.0));
 
-        // Add metadata if available
-        if let Some(metadata) = &vex.metadata {
+        // Add metadata if available. The date and the component are always shown, the
+        // technical details only if the user wants them.
+        let show_metadata = self.config.show_metadata;
+        let document_info = vex.metadata.as_ref().filter(|metadata| {
+            show_metadata || metadata.timestamp.is_some() || metadata.component.is_some()
+        });
+
+        if let Some(metadata) = document_info {
             doc.push(Paragraph::default().styled_string("Document Information", self.header_style));
             doc.push(genpdf::elements::Break::new(1));
 
@@ -600,7 +718,7 @@ impl<'b> PdfGenerator {
             doc.push(genpdf::elements::Break::new(1));
 
             // Add tools information if available
-            if let Some(tools) = &metadata.tools {
+            if let Some(tools) = metadata.tools.as_ref().filter(|_| show_metadata) {
                 doc.push(Paragraph::default().styled_string("Tools:", self.normal_style.bold()));
 
                 let mut ul_tools = genpdf::elements::UnorderedList::new();
@@ -672,36 +790,46 @@ impl<'b> PdfGenerator {
         }
 
         // Add basic BOM information
-        doc.push(
-            Paragraph::default()
-                .styled_string("BOM Format: ", self.normal_style.bold())
-                .styled_string("CycloneDX", self.normal_style),
-        );
-        doc.push(
-            Paragraph::default()
-                .styled_string("Specification Version: ", self.normal_style.bold())
-                .styled_string(format!("{}", vex.spec_version), self.normal_style),
-        );
-
-        doc.push(
-            Paragraph::default()
-                .styled_string("Version: ", self.normal_style.bold())
-                .styled_string(format!("{}", vex.version), self.normal_style),
-        );
-
-        if let Some(serial) = &vex.serial_number {
+        if show_metadata {
             doc.push(
                 Paragraph::default()
-                    .styled_string("Serial Number: ", self.normal_style.bold())
-                    .styled_string(format!("{serial}"), self.normal_style),
+                    .styled_string("BOM Format: ", self.normal_style.bold())
+                    .styled_string("CycloneDX", self.normal_style),
             );
+            doc.push(
+                Paragraph::default()
+                    .styled_string("Specification Version: ", self.normal_style.bold())
+                    .styled_string(format!("{}", vex.spec_version), self.normal_style),
+            );
+
+            doc.push(
+                Paragraph::default()
+                    .styled_string("Version: ", self.normal_style.bold())
+                    .styled_string(format!("{}", vex.version), self.normal_style),
+            );
+
+            if let Some(serial) = &vex.serial_number {
+                doc.push(
+                    Paragraph::default()
+                        .styled_string("Serial Number: ", self.normal_style.bold())
+                        .styled_string(format!("{serial}"), self.normal_style),
+                );
+            }
         }
 
-        doc.push(genpdf::elements::Break::new(2.0));
+        doc.push(genpdf::elements::Break::new(if show_metadata {
+            2.0
+        } else {
+            1.0
+        }));
 
         // Add a Vulnerabilities section or a components list or both depending on user options
 
         if !self.config.pure_bom_novulns {
+            if self.config.show_summary {
+                doc = self.render_summary(doc, vex);
+            }
+
             doc = self.render_vulns(doc, vex, &comp_ref_map);
         }
 
@@ -736,6 +864,82 @@ impl<'b> PdfGenerator {
         } else {
             Self::get_default_pdf_meta_name()
         }
+    }
+
+    /// Renders the executive summary, which counts the vulnerabilities by severity. Documents
+    /// without vulnerabilities have no summary.
+    fn render_summary(&self, mut doc: Document, vex: &Bom) -> Document {
+        let Some(vulnerabilities) = vex.vulnerabilities.as_ref().filter(|v| !v.0.is_empty()) else {
+            return doc;
+        };
+
+        let mut columns: Vec<(&str, usize, Color)> = Utils::count_by_severity(vulnerabilities)
+            .into_iter()
+            .filter(|(level, count)| *count > 0 || !level.hidden_when_zero())
+            .map(|(level, count)| (level.label(), count, level.color()))
+            .collect();
+        columns.push(("Total", vulnerabilities.0.len(), Color::Rgb(0, 0, 80)));
+
+        let label_style = self.indent_style.bold();
+        let count_style = Style::new().with_font_size(14).bold();
+        let zero_style = Style::new()
+            .with_font_size(14)
+            .with_color(Color::Rgb(170, 170, 170));
+
+        let cell = |text: String, style: Style| -> Box<dyn Element> {
+            Box::new(
+                Paragraph::default()
+                    .styled_string(text, style)
+                    .aligned(Alignment::Center)
+                    .padded(genpdf::Margins::trbl(0.5, 0, 1.5, 0)),
+            )
+        };
+
+        let mut table = genpdf::elements::TableLayout::new(vec![1; columns.len()]);
+        table.set_cell_decorator(genpdf::elements::FrameCellDecorator::new(true, true, false));
+
+        let labels = columns
+            .iter()
+            .map(|(label, _, _)| cell(label.to_string(), label_style))
+            .collect();
+        let counts = columns
+            .iter()
+            .map(|(_, count, color)| {
+                let style = if *count == 0 {
+                    zero_style
+                } else {
+                    count_style.with_color(*color)
+                };
+                cell(count.to_string(), style)
+            })
+            .collect();
+
+        for row in [labels, counts] {
+            table
+                .push_row(row)
+                .expect("every row has one cell per column");
+        }
+
+        doc.push(Paragraph::default().styled_string("Executive Summary", self.header_style));
+        doc.push(genpdf::elements::Break::new(1.0));
+        doc.push(table);
+
+        // without this line, a report full of settled findings looks like a list of open problems
+        let settled = Utils::count_settled(vulnerabilities);
+        if settled > 0 {
+            doc.push(genpdf::elements::Break::new(0.5));
+            doc.push(Paragraph::default().styled_string(
+                format!(
+                    "{settled} of {} are assessed as not affected, false positive or resolved.",
+                    vulnerabilities.0.len()
+                ),
+                self.indent_style,
+            ));
+        }
+
+        doc.push(genpdf::elements::Break::new(2.0));
+
+        doc
     }
 
     /// Builds the bullet list with the ratings of a vulnerability.
@@ -1735,7 +1939,7 @@ mod tests {
         "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_rating_variants.json"
     );
 
-    fn rating_variants() -> cyclonedx_bom::models::vulnerability::Vulnerabilities {
+    fn rating_variants() -> Vulnerabilities {
         parse_vex_json(RATING_VARIANTS_JSON)
             .expect("Failed to parse rating variants")
             .vulnerabilities
@@ -1835,5 +2039,51 @@ mod tests {
         );
         // has only a score, which is still switched off
         assert!(shown(3).is_empty());
+    }
+
+    // --- executive summary ----------------------------------------------------
+
+    #[test]
+    fn test_count_by_severity() {
+        let vulnerabilities = rating_variants();
+        let counts = Utils::count_by_severity(&vulnerabilities);
+
+        assert_eq!(
+            counts,
+            [
+                (SeverityLevel::Critical, 1),
+                (SeverityLevel::High, 1),
+                (SeverityLevel::Medium, 2),
+                (SeverityLevel::Low, 1),
+                (SeverityLevel::Info, 0),
+                (SeverityLevel::None, 0),
+                // score only, vector only, no ratings
+                (SeverityLevel::Unknown, 3),
+            ]
+        );
+        assert_eq!(
+            counts.iter().map(|(_, count)| count).sum::<usize>(),
+            vulnerabilities.0.len()
+        );
+    }
+
+    #[test]
+    fn test_highest_severity_ignores_the_order_of_ratings() {
+        let rating = |severity| VulnerabilityRating::new(None, severity, None);
+        let mut vuln = Vulnerability::new(None);
+        vuln.vulnerability_ratings = Some(VulnerabilityRatings(vec![
+            rating(Some(Severity::None)),
+            rating(Some(Severity::High)),
+            rating(None),
+            rating(Some(Severity::Unknown)),
+        ]));
+
+        assert_eq!(Utils::highest_severity(&vuln), SeverityLevel::High);
+    }
+
+    #[test]
+    fn test_count_settled() {
+        // one not affected, one resolved, the others without an analysis
+        assert_eq!(Utils::count_settled(&rating_variants()), 2);
     }
 }

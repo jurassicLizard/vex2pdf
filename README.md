@@ -95,6 +95,7 @@ Whatever the source document provides is rendered; sections with no data are omi
 
 - Document metadata, timestamps, and the tools that generated the document
 - Vulnerability details with severity ratings and their sources, [on demand](#severity-ratings) with score and vector
+- An [executive summary](#executive-summary) with the number of vulnerabilities per severity, on demand
 - Component-vulnerability correlation through the `affected` property (VDR)
 - Exploitability assessments and risk context (VEX)
 - Component inventories and dependencies (BOM/SBOM), including nested assemblies
@@ -143,6 +144,21 @@ Each rating is one line with its severity, method and source. Two settings add t
   leaves the method out of its CVSS v4 ratings. Without a CVSS vector, the report shows `N/A`.
 - A rating without a severity is left out, unless it has a score or a vector that is switched on. Its severity
   is then shown as `N/A`.
+
+### Executive Summary
+
+`VEX2PDF_SHOW_SUMMARY=true` adds a table above the vulnerabilities:
+
+| Critical | High | Medium | Low | Unknown | Total |
+|---|---|---|---|---|---|
+| 1 | 2 | 3 | 0 | 0 | 6 |
+
+- Each vulnerability counts once, under the highest severity of all its ratings. If NVD says high and the vendor says
+  none, it counts as high.
+- A vulnerability without a stated severity counts as Unknown, even if it has a score. vex2pdf does not derive one.
+- Info and None get a column only if there is something to count.
+- If analyses exist, a line below the table says how many vulnerabilities are assessed as not affected, false positive
+  or resolved.
 
 ### Nested Components (Assemblies)
 
@@ -293,6 +309,13 @@ Options:
       --show-cvss-vector <SHOW_CVSS_VECTOR>
           Shows the vector of each rating, off by default [env: VEX2PDF_SHOW_CVSS_VECTOR=]
           [possible values: true, false]
+      --show-metadata <SHOW_METADATA>
+          Controls whether the tools, BOM format, specification version, BOM version and serial
+          number are shown. The date and the component are shown either way
+          [env: VEX2PDF_SHOW_METADATA=] [possible values: true, false]
+      --show-summary <SHOW_SUMMARY>
+          Shows an executive summary that counts the vulnerabilities by severity, off by default
+          [env: VEX2PDF_SHOW_SUMMARY=] [possible values: true, false]
   -d, --output-dir <OUTPUT_DIR>
           Sets the directory where the parser should output the files [env: VEX2PDF_OUTPUT_DIR=]
   -j, --max-jobs <MAX_JOBS>
@@ -315,6 +338,7 @@ vex2pdf /path/to/bom/files/                      # a directory
 vex2pdf my-bom.json -d /path/to/output/          # choose the output directory
 vex2pdf -c false                                 # hide the components list
 vex2pdf --show-cvss-score true --show-cvss-vector true   # ratings with score and vector
+vex2pdf --show-summary true --show-metadata false        # summary first, less file metadata
 vex2pdf -t "Security Vulnerability Assessment"   # custom report title
 vex2pdf --max-jobs 1 my-bom.json                 # single-threaded
 vex2pdf my-bom.json -d ./reports/ -t "Q4 Security Report"
@@ -340,6 +364,8 @@ environment variables.
 | `VEX2PDF_SHOW_COMPONENTS` | Show the component list after the vulnerability list | `true` | `VEX2PDF_SHOW_COMPONENTS=false` |
 | `VEX2PDF_SHOW_CVSS_SCORE` | Show the [score](#severity-ratings) of each rating | `false` | `VEX2PDF_SHOW_CVSS_SCORE=true` |
 | `VEX2PDF_SHOW_CVSS_VECTOR` | Show the [vector](#severity-ratings) of each rating | `false` | `VEX2PDF_SHOW_CVSS_VECTOR=true` |
+| `VEX2PDF_SHOW_METADATA` | Show tools, BOM format, specification version, BOM version and serial number; date and component are always shown | `true` | `VEX2PDF_SHOW_METADATA=false` |
+| `VEX2PDF_SHOW_SUMMARY` | Show the [executive summary](#executive-summary) | `false` | `VEX2PDF_SHOW_SUMMARY=true` |
 | `VEX2PDF_MAX_JOBS` | Maximum concurrent processing jobs | Unset (max parallelism) | `VEX2PDF_MAX_JOBS=4` |
 
 Two of these need a little more explanation:

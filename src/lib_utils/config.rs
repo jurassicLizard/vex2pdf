@@ -73,6 +73,8 @@
 //! - [`show_components()`](Config::show_components) - Show/hide components list
 //! - [`show_cvss_score()`](Config::show_cvss_score) - Show/hide the score of each rating
 //! - [`show_cvss_vector()`](Config::show_cvss_vector) - Show/hide the vector of each rating
+//! - [`show_metadata()`](Config::show_metadata) - Show/hide the technical file metadata
+//! - [`show_summary()`](Config::show_summary) - Show/hide the executive summary
 //! - [`report_title()`](Config::report_title) - Custom report title
 //! - [`pdf_meta_name()`](Config::pdf_meta_name) - Custom PDF metadata
 //! - [`max_jobs()`](Config::max_jobs) - Set concurrent job limit
@@ -143,6 +145,8 @@ pub struct Config {
     pub show_components: bool,
     pub show_cvss_score: bool,
     pub show_cvss_vector: bool,
+    pub show_metadata: bool,
+    pub show_summary: bool,
     pub report_title: Option<String>,
     pub pdf_meta_name: Option<String>,
     pub max_jobs: Option<u8>,
@@ -221,6 +225,12 @@ impl Config {
         let show_cvss_vector = args
             .show_cvss_vector
             .unwrap_or(EnvVarNames::ShowCvssVector.is_on());
+        let show_metadata = args
+            .show_metadata
+            .unwrap_or(EnvVarNames::ShowMetadata.is_on_or_unset());
+        let show_summary = args
+            .show_summary
+            .unwrap_or(EnvVarNames::ShowSummary.is_on());
         let report_title_override = args
             .report_title
             .map(Some)
@@ -260,6 +270,8 @@ impl Config {
             show_components: show_comps,
             show_cvss_score,
             show_cvss_vector,
+            show_metadata,
+            show_summary,
             report_title: report_title_override,
             pdf_meta_name: pdf_meta_name_override,
             max_jobs,
@@ -406,6 +418,38 @@ impl Config {
         self
     }
 
+    /// Controls whether the technical file metadata is shown: tools, BOM format, specification version,
+    /// BOM version and serial number. On by default. The date and the component are shown either way.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use vex2pdf::lib_utils::config::Config;
+    ///
+    /// let config = Config::default()
+    ///     .show_metadata(false);  // Hide the technical details
+    /// ```
+    pub fn show_metadata(mut self, show: bool) -> Self {
+        self.show_metadata = show;
+        self
+    }
+
+    /// Controls whether the executive summary is shown, which counts the vulnerabilities by severity.
+    /// Off by default.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use vex2pdf::lib_utils::config::Config;
+    ///
+    /// let config = Config::default()
+    ///     .show_summary(true);  // Show the summary
+    /// ```
+    pub fn show_summary(mut self, show: bool) -> Self {
+        self.show_summary = show;
+        self
+    }
+
     /// Sets a custom report title for the PDF.
     ///
     /// # Examples
@@ -473,6 +517,8 @@ impl Default for Config {
     /// - **show_components**: `true` - Include component information in reports
     /// - **show_cvss_score**: `false` - Leave out the score of each rating
     /// - **show_cvss_vector**: `false` - Leave out the vector of each rating
+    /// - **show_metadata**: `true` - Include the technical file metadata
+    /// - **show_summary**: `false` - Leave out the executive summary
     /// - **report_title**: Default report title from `get_default_report_title()`
     /// - **pdf_meta_name**: Default PDF metadata name from `get_default_pdf_meta_name()`
     ///
@@ -522,6 +568,8 @@ impl Default for Config {
             show_components: true,
             show_cvss_score: false,
             show_cvss_vector: false,
+            show_metadata: true,
+            show_summary: false,
             report_title: Some(Self::get_default_report_title().to_string()),
             pdf_meta_name: Some(Self::get_default_pdf_meta_name().to_string()),
             max_jobs: None,
@@ -567,9 +615,13 @@ mod tests {
     fn test_builder_report_details() {
         let config = Config::default()
             .show_cvss_score(true)
-            .show_cvss_vector(true);
+            .show_cvss_vector(true)
+            .show_metadata(false)
+            .show_summary(true);
         assert!(config.show_cvss_score);
         assert!(config.show_cvss_vector);
+        assert!(!config.show_metadata);
+        assert!(config.show_summary);
     }
 
     #[test]
@@ -614,6 +666,8 @@ mod tests {
         assert_eq!(config.pure_bom_novulns, false);
         assert!(!config.show_cvss_score);
         assert!(!config.show_cvss_vector);
+        assert!(config.show_metadata);
+        assert!(!config.show_summary);
         assert!(config.working_path.exists());
     }
 

@@ -55,6 +55,8 @@
 //! - [`show_components()`](lib_utils::config::Config::show_components) - Show/hide components list
 //! - [`show_cvss_score()`](lib_utils::config::Config::show_cvss_score) - Show/hide the score of each rating
 //! - [`show_cvss_vector()`](lib_utils::config::Config::show_cvss_vector) - Show/hide the vector of each rating
+//! - [`show_metadata()`](lib_utils::config::Config::show_metadata) - Show/hide the technical file metadata
+//! - [`show_summary()`](lib_utils::config::Config::show_summary) - Show/hide the executive summary
 //! - [`pure_bom_novulns()`](lib_utils::config::Config::pure_bom_novulns) - Treat as pure BOM
 //! - And more...
 //!

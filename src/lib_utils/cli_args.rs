@@ -50,6 +50,15 @@ pub struct CliArgs {
     #[arg(long, env=EnvVarNames::ShowCvssVector.as_str())]
     pub show_cvss_vector: Option<bool>,
 
+    /// Controls whether the tools, BOM format, specification version, BOM version and serial number are shown.
+    /// The date and the component are shown either way
+    #[arg(long, env=EnvVarNames::ShowMetadata.as_str())]
+    pub show_metadata: Option<bool>,
+
+    /// Shows an executive summary that counts the vulnerabilities by severity, off by default
+    #[arg(long, env=EnvVarNames::ShowSummary.as_str())]
+    pub show_summary: Option<bool>,
+
     /// Sets the directory where the parser should output the files
     #[arg(short='d', long="output-dir", env=EnvVarNames::OutputDir.as_str())]
     pub output_dir: Option<PathBuf>,

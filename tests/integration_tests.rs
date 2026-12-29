@@ -292,6 +292,27 @@ fn test_scores_and_vectors_shown_via_env() {
     );
 }
 
+#[test]
+fn test_summary_without_metadata_via_cli() {
+    assert_rating_variants_match(
+        "summary",
+        &["--show-summary", "true", "--show-metadata", "false"],
+        &[],
+    );
+}
+
+#[test]
+fn test_summary_without_metadata_via_env() {
+    assert_rating_variants_match(
+        "summary",
+        &[],
+        &[
+            ("VEX2PDF_SHOW_SUMMARY", "true"),
+            ("VEX2PDF_SHOW_METADATA", "false"),
+        ],
+    );
+}
+
 // ============================================================================
 // Batch Processing Tests
 // ============================================================================

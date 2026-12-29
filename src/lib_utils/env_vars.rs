@@ -28,6 +28,11 @@ pub enum EnvVarNames {
     ShowCvssScore,
     /// Controls whether the vector of each rating is shown; the default is `false`
     ShowCvssVector,
+    /// Controls whether the technical file metadata is shown (tools, BOM format, specification version, BOM version
+    /// and serial number); the default is `true`. The date and the component are shown either way
+    ShowMetadata,
+    /// Controls whether the executive summary is shown, which counts the vulnerabilities by severity; the default is `false`
+    ShowSummary,
     /// Working path which could be a dir in which case the tool will automatically scan all files in that directory with only one depth level
     /// or it could be a file in which case that single file is converted. This is optional and set by default to the working directory
     WorkingPath,
@@ -53,6 +58,8 @@ impl EnvVarNames {
             EnvVarNames::ShowComponentList => "VEX2PDF_SHOW_COMPONENTS",
             EnvVarNames::ShowCvssScore => "VEX2PDF_SHOW_CVSS_SCORE",
             EnvVarNames::ShowCvssVector => "VEX2PDF_SHOW_CVSS_VECTOR",
+            EnvVarNames::ShowMetadata => "VEX2PDF_SHOW_METADATA",
+            EnvVarNames::ShowSummary => "VEX2PDF_SHOW_SUMMARY",
             EnvVarNames::OutputDir => "VEX2PDF_OUTPUT_DIR",
             EnvVarNames::WorkingPath => "VEX2PDF_WORKING_PATH",
             EnvVarNames::MaxJobs => "VEX2PDF_MAX_JOBS",

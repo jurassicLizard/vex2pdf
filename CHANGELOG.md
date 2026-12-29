@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Settings that show the score and the vector of each rating, both off by default: `VEX2PDF_SHOW_CVSS_SCORE` / `--show-cvss-score` and `VEX2PDF_SHOW_CVSS_VECTOR` / `--show-cvss-vector`. With them, ratings that have a score or a vector but no severity appear in the report too.
+- An executive summary that counts the vulnerabilities by severity, off by default: `VEX2PDF_SHOW_SUMMARY` / `--show-summary`.
+- `VEX2PDF_SHOW_METADATA` / `--show-metadata`, on by default. When off, the report leaves out the tools, BOM format, specification version, BOM version and serial number.
 - `Config` has a field and a builder method for each of these settings.
 - Test fixtures `bom_vdr_with_rating_variants.json` and `bom_xml_vdr_with_rating_variants.xml`, with ratings that lack a method, a severity or both.
 - README: `VEX2PDF_JSON` and `VEX2PDF_XML`, which switch off one input format each. They were never documented.
