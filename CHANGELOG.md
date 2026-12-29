@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- README: `VEX2PDF_JSON` and `VEX2PDF_XML`, which switch off one input format each. They were never documented.
+- Integration tests `test_output_goes_to_the_current_directory_by_default` and `test_startup_log_names_the_license_option`.
+
+### Fixed
+- The startup log names `--license` for the font license. It still pointed to `VEX2PDF_SHOW_OSS_LICENSES`, an environment variable that no longer exists. The API documentation and the developer notes had the same outdated hint.
+- README: without `--output-dir`, PDFs are written to the current directory. Since 4.1.2 the README said next to the input file. The behaviour itself has not changed.
+
 ---
 
 ## [5.0.0] - 2026-12-29

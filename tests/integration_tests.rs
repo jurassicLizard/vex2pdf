@@ -503,6 +503,43 @@ fn test_invalid_output_directory_fails() {
 }
 
 #[test]
+fn test_output_goes_to_the_current_directory_by_default() {
+    // Without --output-dir, the PDF belongs in the directory the tool is run from,
+    // even if the input file is somewhere else.
+    let temp_dir = TempDir::new().expect("Failed to create temporary directory");
+
+    let output = Command::new(paths::PATH_TO_EXE)
+        .current_dir(temp_dir.path())
+        .env_remove("VEX2PDF_OUTPUT_DIR")
+        .arg(paths::SIMPLE_BOM_PATH)
+        .output()
+        .expect("Failed to execute command");
+
+    assert!(output.status.success());
+    utils::assert_pdf_count(temp_dir.path(), 1);
+}
+
+#[test]
+fn test_startup_log_names_the_license_option() {
+    // The log used to point to VEX2PDF_SHOW_OSS_LICENSES, long after the variable was removed.
+    let temp_dir = TempDir::new().expect("Failed to create temporary directory");
+
+    let output = Command::new(paths::PATH_TO_EXE)
+        .arg("-d")
+        .arg(temp_dir.path())
+        .arg(paths::SIMPLE_BOM_PATH)
+        .output()
+        .expect("Failed to execute command");
+
+    let stdout = utils::bytes_to_str(&output.stdout);
+    assert!(
+        stdout.contains("use --license to show Font license details"),
+        "got: {stdout}"
+    );
+    assert!(!stdout.contains("VEX2PDF_SHOW_OSS_LICENSES"));
+}
+
+#[test]
 fn test_invalid_bom_returns_nonzero_exit() {
     // A component without the required `name` breaks the spec in every version.
     // The tool must exit with a non-zero status so that calling scripts notice

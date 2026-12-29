@@ -427,9 +427,9 @@ impl Default for Config {
     /// # Default Values
     ///
     /// - **working_dir**: Current working directory
+    /// - **output_dir**: Current working directory
     /// - **show_novulns_msg**: `true` - Display "No Vulnerabilities" message when applicable
     /// - **file_types_to_process**: Both JSON and XML processing enabled (`true`)
-    /// - **show_oss_licenses**: `true` - Display open source license information
     /// - **show_components**: `true` - Include component information in reports
     /// - **report_title**: Default report title from `get_default_report_title()`
     /// - **pdf_meta_name**: Default PDF metadata name from `get_default_pdf_meta_name()`

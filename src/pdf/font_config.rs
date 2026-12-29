@@ -58,7 +58,7 @@ impl FontsDir {
     /// # License Information
     ///
     /// The embedded LiberationSans fonts are licensed under the SIL Open Font License.
-    /// Set the environment variable `VEX2PDF_SHOW_OSS_LICENSES=true` to display full license details.
+    /// `vex2pdf --license` displays the full license text.
     pub fn build() -> Self {
         FontsDir {
             font_family : FontsDir::load_embedded_font_family().expect("Embedded fonts failed to load. \
@@ -83,11 +83,11 @@ impl FontsDir {
     /// # Output Example
     ///
     /// ```text
-    /// Active font path: <embedded liberationSans fonts> -- the env variable VEX2PDF_SHOW_OSS_LICENSES=true shows Font license details
+    /// Active font path: <embedded liberationSans fonts> -- use --license to show Font license details
     ///
     /// ```
     pub fn print_fonts_info() {
-        info!("Active font path: <embedded liberationSans fonts> -- the env variable VEX2PDF_SHOW_OSS_LICENSES=true shows Font license details");
+        info!("Active font path: <embedded liberationSans fonts> -- use --license to show Font license details");
         info!("");
     }
 

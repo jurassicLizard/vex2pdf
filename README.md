@@ -24,8 +24,8 @@ vex2pdf my-bom.json            # convert one file
 vex2pdf ./boms/ -d ./reports/  # convert a directory into another directory
 ```
 
-Each input produces a PDF of the same name next to it, or in `--output-dir` if given. No configuration
-file, no fonts to install, no network access.
+Each input produces a PDF of the same name in the current directory, or in `--output-dir` if given. No
+configuration file, no fonts to install, no network access.
 
 ## Why vex2pdf?
 
@@ -307,7 +307,9 @@ environment variables.
 | Variable | Purpose | Default | Example |
 |---|---|---|---|
 | `VEX2PDF_WORKING_PATH` | File or directory to process | Current directory | `VEX2PDF_WORKING_PATH=./boms` |
-| `VEX2PDF_OUTPUT_DIR` | Where PDFs are written | Alongside the input | `VEX2PDF_OUTPUT_DIR=./reports` |
+| `VEX2PDF_OUTPUT_DIR` | Where PDFs are written | Current directory | `VEX2PDF_OUTPUT_DIR=./reports` |
+| `VEX2PDF_JSON` | Process JSON files; stays on if both formats are switched off | `true` | `VEX2PDF_JSON=false` |
+| `VEX2PDF_XML` | Process XML files | `true` | `VEX2PDF_XML=false` |
 | `VEX2PDF_NOVULNS_MSG` | Show the "No Vulnerabilities reported" message | `true` | `VEX2PDF_NOVULNS_MSG=false` |
 | `VEX2PDF_REPORT_TITLE` | Override the report title | Default title | `VEX2PDF_REPORT_TITLE="My Custom VEX Report"` |
 | `VEX2PDF_PDF_META_NAME` | Override the PDF metadata title | Default metadata title | `VEX2PDF_PDF_META_NAME="VEX Report - Company XYZ"` |
@@ -354,7 +356,7 @@ RUST_LOG=off vex2pdf    # silent
 ## Example Run
 
 ```
-$ ./vex2pdf
+$ ./vex2pdf ./documents -d ./reports
 [INFO] vex2pdf 5.0.0 - CycloneDX (VEX) to PDF Converter
 [INFO] Copyright (c) 2025 Salem B. - MIT Or Apache 2.0 License
 [INFO] Active font path: <embedded liberationSans fonts> -- use --license to show Font license details
@@ -362,9 +364,9 @@ $ ./vex2pdf
 [INFO] Found 2 JSON files
 [INFO] Found 5 XML files
 [INFO] Processing ./documents/example1.json
-[INFO] Successfully generated PDF: ./documents/example1.pdf
+[INFO] Successfully generated PDF: ./reports/example1.pdf
 [INFO] Processing ./documents/example3.xml
-[INFO] Successfully generated PDF: ./documents/example3.pdf
+[INFO] Successfully generated PDF: ./reports/example3.pdf
 [INFO] Processed 7 files
 ```
 

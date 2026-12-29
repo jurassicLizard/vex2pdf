@@ -115,7 +115,7 @@ cargo test --test integration_tests
 ```
 
 **Expected test counts:**
-- With CLI feature: 86 unit tests + 31 integration tests + 7 threading tests
+- With CLI feature: 86 unit tests + 33 integration tests + 7 threading tests
 - Without CLI feature: 80 unit tests (6 CLI-specific tests skipped, integration tests not built)
 
 ### Code Coverage
@@ -371,7 +371,7 @@ also gets a CLI argument.
    because both sections were ignored.
 
 2. **Embedded fonts**: Liberation Sans bundled in binary (no runtime dependency)
-   - License displayed via `VEX2PDF_SHOW_OSS_LICENSES=true`
+   - License displayed via `vex2pdf --license`
 
 3. **Logging in tests**: Integration tests expect info logs on stdout
    - Custom formatter routes ERROR/WARN → stderr, INFO/DEBUG → stdout
