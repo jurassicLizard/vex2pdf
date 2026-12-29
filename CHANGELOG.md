@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The startup log names `--license` for the font license. It still pointed to `VEX2PDF_SHOW_OSS_LICENSES`, an environment variable that no longer exists. The API documentation and the developer notes had the same outdated hint.
+- The API documentation refers to `Config::build_with_env_cli()`. It named `Config::build()` and `Config::build_from_env_cli()`, which do not exist, and called `build_with_env_cli()` a legacy function.
 - README: without `--output-dir`, PDFs are written to the current directory. Since 4.1.2 the README said next to the input file. The behaviour itself has not changed.
 
 ---

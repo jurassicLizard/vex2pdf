@@ -48,7 +48,7 @@
 //!
 //! ## For CLI Applications
 //!
-//! CLI applications should use `Config::build_from_env_cli()` which parses
+//! CLI applications should use `Config::build_with_env_cli()` which parses
 //! command-line arguments and environment variables. See the CLI documentation
 //! for usage details.
 //!
@@ -145,8 +145,6 @@ pub struct Config {
 }
 
 impl Config {
-    /// This is the legacy build function. has been replaced with [`Self::build_with_env_cli`] and is functially identical
-    ///
     #[cfg(feature = "cli")]
     /// Builds a `Config` instance by parsing CLI arguments and environment variables.
     ///
@@ -421,7 +419,7 @@ impl Default for Config {
     ///
     /// This implementation provides sensible defaults that match the application's
     /// standard behavior when no environment variables are set. This does not process
-    /// any environment variables, if you need to process environment variables use `Config::build()`
+    /// any environment variables, if you need to process environment variables use `Config::build_with_env_cli()`
     /// instead.
     ///
     /// # Default Values
@@ -438,7 +436,7 @@ impl Default for Config {
     ///
     /// These defaults represent the "out-of-the-box" configuration that provides
     /// the most comprehensive reporting. Users can override these values through
-    /// environment variables or by using `Config::build()` which respects
+    /// environment variables or by using `Config::build_with_env_cli()` which respects
     /// environment variable settings.
     ///
     /// # Panics
@@ -463,7 +461,7 @@ impl Default for Config {
     ///
     /// # See Also
     ///
-    /// - `Config::build()` for environment-variable-aware configuration
+    /// - `Config::build_with_env_cli()` for environment-variable-aware configuration
     /// - README.md for detailed environment variable documentation
     fn default() -> Self {
         let mut file_types_to_process: HashMap<InputFileType, bool> = HashMap::new();

@@ -60,7 +60,7 @@
 //!
 //! ### For CLI Applications
 //!
-//! CLI applications should use `Config::build_from_env_cli()` to parse
+//! CLI applications should use `Config::build_with_env_cli()` to parse
 //! command-line arguments and environment variables.
 //!
 //! For detailed CLI documentation:
@@ -175,7 +175,7 @@ use lib_utils::config::Config;
 /// - `VEX2PDF_PDF_META_NAME`: Sets the PDF metadata name
 /// - `VEX2PDF_MAX_JOBS`: Controls concurrent processing (requires `concurrency` feature)
 ///
-/// For CLI usage, see `Config::build_from_env_cli()` which parses command-line arguments.
+/// For CLI usage, see `Config::build_with_env_cli()` which parses command-line arguments.
 ///
 /// # Example
 ///
