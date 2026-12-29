@@ -1,6 +1,6 @@
 use crate::lib_utils::errors::Vex2PdfError;
 use cyclonedx_bom::errors::{BomError, JsonReadError, XmlReadError};
-use cyclonedx_bom::prelude::Bom;
+use cyclonedx_bom::prelude::{Bom, SpecVersion};
 use log::warn;
 use std::error::Error;
 use std::fs;
@@ -32,7 +32,7 @@ pub(crate) fn parse_vex_xml<P: AsRef<Path>>(path: P) -> Result<Bom, Box<dyn Erro
     let content = fs::read(path)?;
 
     // try to parse xml bom
-    match Bom::parse_from_xml_v1_5(&content[..]) {
+    match Bom::parse_from_xml_with_version(&content[..], SpecVersion::V1_5) {
         Ok(bom) => Ok(bom),
         Err(err) => match &err {
             XmlReadError::InvalidNamespaceError {
@@ -51,7 +51,10 @@ pub(crate) fn parse_vex_xml<P: AsRef<Path>>(path: P) -> Result<Bom, Box<dyn Erro
                         let modified_xml = xml_str.replace(actual, expected_namespace);
 
                         // Try parsing with the modified XML
-                        return Ok(Bom::parse_from_xml_v1_5(modified_xml.as_bytes())?);
+                        return Ok(Bom::parse_from_xml_with_version(
+                            modified_xml.as_bytes(),
+                            SpecVersion::V1_5,
+                        )?);
                     }
                 }
 

@@ -332,7 +332,7 @@ mod tests {
         // Test serialization
         let mut output = Vec::<u8>::new();
         vex.clone()
-            .output_as_json_v1_5(&mut output)
+            .output_as_json(&mut output, SpecVersion::V1_5)
             .expect("failed to read vex object");
 
         let json_str = String::from_utf8(output).expect("failed to serialize json object");
@@ -364,7 +364,7 @@ mod tests {
         let vex = create_sample_vex();
         let mut output = Vec::<u8>::new();
         vex.clone()
-            .output_as_json_v1_5(&mut output)
+            .output_as_json(&mut output, SpecVersion::V1_5)
             .expect("failed to read vex object");
         let json_str = String::from_utf8(output).expect("failed to serialize json object");
 
@@ -396,7 +396,7 @@ mod tests {
         let vex = create_sample_vex();
         let mut output = Vec::<u8>::new();
         vex.clone()
-            .output_as_xml_v1_5(&mut output)
+            .output_as_xml(&mut output, SpecVersion::V1_5)
             .expect("failed to read vex object");
         let xml_str = String::from_utf8(output).expect("failed to serialize json object");
 
@@ -412,8 +412,8 @@ mod tests {
         // Read it back
         let content_reader =
             BufReader::new(fs::File::open(&temp_file).expect("failed to open file"));
-        let loaded_vex: Bom =
-            Bom::parse_from_xml_v1_5(content_reader).expect("Failed to parse JSON");
+        let loaded_vex: Bom = Bom::parse_from_xml_with_version(content_reader, SpecVersion::V1_5)
+            .expect("Failed to parse JSON");
 
         // Clean up
         fs::remove_file(&temp_file).expect("Failed to remove temp file");
@@ -427,7 +427,7 @@ mod tests {
         let vex = create_sample_vex();
         let mut output = Vec::<u8>::new();
         vex.clone()
-            .output_as_json_v1_5(&mut output)
+            .output_as_json(&mut output, SpecVersion::V1_5)
             .expect("failed to read vex object");
         let json_str = String::from_utf8(output).expect("failed to serialize json object");
 
