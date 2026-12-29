@@ -416,13 +416,11 @@ impl<'b> PdfGenerator {
     ///
     /// //  Create a generator with custom titles showing a No Vulnerabilities message if
     /// // the vulnerabilities array is empty and hiding the components sections
-    /// let config = Config {
-    ///     show_novulns_msg: true,
-    ///     show_components: false,
-    ///     report_title: Some(String::from("Custom title")),
-    ///     pdf_meta_name: Some(String::from("Custom meta name")),
-    ///     ..Config::default()
-    /// };
+    /// let config = Config::default()
+    ///     .show_novulns_msg(true)
+    ///     .show_components(false)
+    ///     .report_title("Custom title")
+    ///     .pdf_meta_name("Custom meta name");
     /// let generator = PdfGenerator::new(Arc::new(config));
     /// ```
     pub fn new(config: Arc<Config>) -> Self {

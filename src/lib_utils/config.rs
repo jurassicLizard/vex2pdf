@@ -1,8 +1,8 @@
 //! Configuration management for vex2pdf.
 //!
 //! This module provides the [`Config`] struct which holds all configuration options
-//! for the PDF generation process. Configuration can be created using the builder pattern,
-//! defaults, or manual construction.
+//! for the PDF generation process. Start from the defaults and change what you need with the
+//! builder methods.
 //!
 //! # Creating Configuration
 //!
@@ -34,25 +34,16 @@
 //! // All fields use default values
 //! ```
 //!
-//! ## Manual Construction
+//! ## Changing Single Fields
 //!
-//! Create the struct directly for full control:
+//! All fields are public, so an existing configuration can also be changed directly:
 //!
 //! ```rust
 //! use vex2pdf::lib_utils::config::Config;
-//! use std::path::PathBuf;
 //!
-//! let config = Config {
-//!     working_path: PathBuf::from("./input"),
-//!     output_dir: PathBuf::from("./output"),
-//!     show_novulns_msg: true,
-//!     file_types_to_process: None,
-//!     pure_bom_novulns: false,
-//!     show_components: true,
-//!     report_title: Some("Custom Report".to_string()),
-//!     pdf_meta_name: Some("My PDF".to_string()),
-//!     max_jobs: Some(4),
-//! };
+//! let mut config = Config::default();
+//! config.show_components = false;
+//! config.report_title = Some("Custom Report".to_string());
 //! ```
 //!
 //! ## For CLI Applications
@@ -136,6 +127,11 @@ use clap::Parser;
 #[cfg(feature = "cli")]
 use log::{info, warn};
 
+/// Settings for a conversion run, see the [module documentation](self).
+///
+/// Start from [`Config::default`] and change what you need. New options may be added in minor
+/// releases, which is why the struct cannot be built field by field outside of this crate.
+#[non_exhaustive]
 pub struct Config {
     pub working_path: PathBuf,
     pub output_dir: PathBuf,

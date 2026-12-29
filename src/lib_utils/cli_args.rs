@@ -15,6 +15,7 @@ use std::{fs, io};
     long_about = None,
     long_version = get_version_info()
 )]
+#[non_exhaustive]
 pub struct CliArgs {
     /// File to process (JSON or XML) or Folder containing said file types. Please note that
     /// this tool is designed for batch processing. So If this is not set the tool scans the current directory for all parseable files and converts them.

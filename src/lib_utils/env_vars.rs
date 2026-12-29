@@ -1,6 +1,7 @@
 use log::info;
 
 /// Environment variable names used in the application
+#[non_exhaustive]
 pub enum EnvVarNames {
     /// Standard HOME environment variable
     Home,
