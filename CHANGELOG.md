@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [5.1.0] - 2026-12-29
+
+Four settings choose what a report shows: the score and the vector of each rating, an executive summary, and the file
+metadata. With default settings, reports only change where the first three fixes below apply.
+
 ### Added
 - Settings that show the score and the vector of each rating, both off by default: `VEX2PDF_SHOW_CVSS_SCORE` / `--show-cvss-score` and `VEX2PDF_SHOW_CVSS_VECTOR` / `--show-cvss-vector`. With them, ratings that have a score or a vector but no severity appear in the report too.
 - An executive summary that counts the vulnerabilities by severity, off by default: `VEX2PDF_SHOW_SUMMARY` / `--show-summary`.
@@ -23,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The startup log names `--license` for the font license. It still pointed to `VEX2PDF_SHOW_OSS_LICENSES`, an environment variable that no longer exists. The API documentation and the developer notes had the same outdated hint.
 - The API documentation refers to `Config::build_with_env_cli()`. It named `Config::build()` and `Config::build_from_env_cli()`, which do not exist, and called `build_with_env_cli()` a legacy function.
 - README: without `--output-dir`, PDFs are written to the current directory. Since 4.1.2 the README said next to the input file. The behaviour itself has not changed.
+
+### Changed
+- README: the Quick Start links to the GitLab releases page. The GitHub repository is a mirror with outdated releases.
+- The two reference PDFs of the CycloneDX 1.7 fixtures changed, because they show a version range. All others are identical to 5.0.0.
 
 ---
 

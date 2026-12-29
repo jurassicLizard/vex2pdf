@@ -412,7 +412,7 @@ RUST_LOG=off vex2pdf    # silent
 
 ```
 $ ./vex2pdf ./documents -d ./reports
-[INFO] vex2pdf 5.0.0 - CycloneDX (VEX) to PDF Converter
+[INFO] vex2pdf 5.1.0 - CycloneDX (VEX) to PDF Converter
 [INFO] Copyright (c) 2025 Salem B. - MIT Or Apache 2.0 License
 [INFO] Active font path: <embedded liberationSans fonts> -- use --license to show Font license details
 [INFO] Scanning for BoM/Vex Files in ./documents
