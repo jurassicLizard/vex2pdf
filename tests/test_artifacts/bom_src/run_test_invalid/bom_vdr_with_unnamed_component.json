@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "serialNumber": "urn:uuid:1c6f0a52-8d3e-4b17-9a64-16f1e1d500ff",
+  "metadata": {
+    "timestamp": "2025-04-24T15:40:04.505527878Z",
+    "tools": [
+      {
+        "name": "my_tool"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "version": "1.2.3",
+      "properties": [
+        {
+          "name": "org.example.secbom.data.version.candidates",
+          "value": "1.2.3"
+        }
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "ratings": [
+        {
+          "score": 8.1,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "description": "Known vulnerability in library that allows unauthorized access",
+      "detail": "Detailed explanation of the vulnerability and its potential impact.",
+      "recommendation": "Upgrade to version 1.2.4 or later"
+    }
+  ]
+}

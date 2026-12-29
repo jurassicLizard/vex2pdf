@@ -1,0 +1,168 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:1c6f0a52-8d3e-4b17-9a64-16f1e1d50017",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2099-03-01T09:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool-generator",
+          "name": "fixture-generator",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "product",
+      "name": "Example Controller",
+      "version": "1.4.0"
+    },
+    "manufacturer": {
+      "bom-ref": "org-example",
+      "name": "Example Devices Ltd"
+    },
+    "distributionConstraints": {
+      "tlp": "AMBER"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "comp-libdelta",
+      "name": "libdelta",
+      "version": "5.0.1",
+      "licenses": [
+        {
+          "bom-ref": "license-libdelta",
+          "acknowledgement": "declared",
+          "expression": "LicenseRef-example AND MIT",
+          "expressionDetails": [
+            {
+              "licenseIdentifier": "LicenseRef-example",
+              "text": {
+                "content": "Invented license text."
+              },
+              "url": "https://example.com/license.txt"
+            }
+          ]
+        }
+      ],
+      "patentAssertions": [
+        {
+          "bom-ref": "assertion-1",
+          "assertionType": "ownership",
+          "patentRefs": ["patent-1"],
+          "asserter": "org-example",
+          "notes": "Invented patent used by this fixture."
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://example.com/libdelta",
+          "type": "website",
+          "properties": [
+            {
+              "name": "example:checked",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "comp-libepsilon",
+      "name": "libepsilon",
+      "versionRange": "vers:generic/>=8.7.1|<9.0.0",
+      "isExternal": true
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "product",
+      "dependsOn": ["comp-libdelta", "comp-libepsilon"]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "vuln-cve-2099-1701",
+      "id": "CVE-2099-1701",
+      "source": {
+        "name": "NVD",
+        "url": "https://nvd.nist.gov/"
+      },
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.3,
+          "severity": "critical",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+        }
+      ],
+      "description": "Fictional flaw in a library that is described with CycloneDX 1.7 fields.",
+      "recommendation": "Upgrade to 5.0.2",
+      "published": "2099-03-01T09:00:00Z",
+      "analysis": {
+        "state": "in_triage",
+        "response": ["update"],
+        "detail": "The assessment has started."
+      },
+      "affects": [
+        {
+          "ref": "comp-libdelta"
+        }
+      ]
+    },
+    {
+      "bom-ref": "vuln-cve-2099-1702",
+      "id": "CVE-2099-1702",
+      "source": {
+        "name": "NVD",
+        "url": "https://nvd.nist.gov/"
+      },
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        }
+      ],
+      "description": "Fictional flaw in an external component that only declares a version range.",
+      "published": "2099-03-02T09:00:00Z",
+      "affects": [
+        {
+          "ref": "comp-libepsilon"
+        }
+      ]
+    }
+  ],
+  "definitions": {
+    "patents": [
+      {
+        "bom-ref": "patent-1",
+        "patentNumber": "XX0000001",
+        "jurisdiction": "US",
+        "title": "Invented patent",
+        "patentLegalStatus": "in-force"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "bom-ref": "citation-1",
+      "pointers": ["/components/0/version"],
+      "timestamp": "2099-03-01T09:00:00Z",
+      "attributedTo": "tool-generator",
+      "note": "Read from the package manifest"
+    }
+  ]
+}

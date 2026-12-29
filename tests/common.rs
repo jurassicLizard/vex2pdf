@@ -30,9 +30,9 @@ pub mod paths {
         "/tests/test_artifacts/bom_src/run_test_xml"
     );
 
-    pub const BOM_VDR_WITH_INVALID_PROPERTY: &str = concat!(
+    pub const BOM_VDR_WITH_UNNAMED_COMPONENT: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/tests/test_artifacts/bom_src/run_test_invalid/bom_vdr_with_invalid_property.json"
+        "/tests/test_artifacts/bom_src/run_test_invalid/bom_vdr_with_unnamed_component.json"
     );
 
     // Individual test file paths - JSON
@@ -87,7 +87,17 @@ pub mod paths {
         "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_nested_components.json"
     );
 
+    pub const BOM_VDR_WITH_PROPERTY_WITHOUT_VALUE: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/test_artifacts/bom_src/run_test/bom_vdr_with_property_without_value.json"
+    );
+
     // XML test files
+    pub const BOM_VDR_WITH_GHSA_ENTRIES_XML: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/test_artifacts/bom_src/run_test_xml/bom_xml_vdr_with_ghsa_entries.xml"
+    );
+
     pub const BOM_VDR_SIMPLE_XML: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/test_artifacts/bom_src/run_test_xml/bom_xml_vdr_simple.xml"

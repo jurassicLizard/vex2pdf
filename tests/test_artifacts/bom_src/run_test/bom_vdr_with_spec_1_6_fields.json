@@ -1,0 +1,215 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:1c6f0a52-8d3e-4b17-9a64-16f1e1d50016",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2099-02-01T09:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "fixture-generator",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "product",
+      "name": "Example Gateway",
+      "version": "3.1.0"
+    },
+    "manufacturer": {
+      "bom-ref": "org-example",
+      "name": "Example Devices Ltd",
+      "url": ["https://example.com"],
+      "contact": [
+        {
+          "name": "Product Security",
+          "email": "security@example.com"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "comp-libgamma",
+      "manufacturer": {
+        "name": "Example Devices Ltd",
+        "url": ["https://example.com"]
+      },
+      "authors": [
+        {
+          "name": "Robin Example",
+          "email": "robin@example.com"
+        },
+        {
+          "name": "Kim Example"
+        }
+      ],
+      "name": "libgamma",
+      "version": "4.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:generic/libgamma@4.2.0",
+      "omniborId": ["gitoid:blob:sha1:261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"],
+      "swhid": ["swh:1:cnt:94a9ed024d3859793618152ea559a168bbcbb5e2"],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "concludedValue": "pkg:generic/libgamma@4.2.0",
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "libgamma.pc"
+              }
+            ]
+          },
+          {
+            "field": "name",
+            "confidence": 0.8,
+            "concludedValue": "libgamma",
+            "methods": [
+              {
+                "technique": "filename",
+                "confidence": 0.8,
+                "value": "libgamma.so.4"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "/usr/lib/libgamma.so.4",
+            "line": 12,
+            "offset": 64,
+            "symbol": "gamma_init",
+            "additionalContext": "Found in the base image"
+          }
+        ]
+      },
+      "tags": ["parser", "network"]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "comp-aes",
+      "name": "AES-128-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm",
+          "cryptoFunctions": ["encrypt", "decrypt"],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.6"
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "product",
+      "dependsOn": ["comp-libgamma"]
+    },
+    {
+      "ref": "comp-libgamma",
+      "provides": ["comp-aes"]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "vuln-cve-2099-1601",
+      "id": "CVE-2099-1601",
+      "source": {
+        "name": "NVD",
+        "url": "https://nvd.nist.gov/"
+      },
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.1,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ],
+      "description": "Fictional flaw in a library that is described with CycloneDX 1.6 fields.",
+      "recommendation": "Upgrade to 4.2.1",
+      "published": "2099-02-01T09:00:00Z",
+      "analysis": {
+        "state": "exploitable",
+        "response": ["update", "workaround_available"],
+        "detail": "The affected parser is reachable from the network."
+      },
+      "affects": [
+        {
+          "ref": "comp-libgamma"
+        }
+      ]
+    },
+    {
+      "bom-ref": "vuln-cve-2099-1602",
+      "id": "CVE-2099-1602",
+      "source": {
+        "name": "NVD",
+        "url": "https://nvd.nist.gov/"
+      },
+      "ratings": [
+        {
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        }
+      ],
+      "description": "Fictional weakness in a cryptographic asset.",
+      "published": "2099-02-02T09:00:00Z",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "response": ["will_not_fix"],
+        "detail": "Nonces are never reused in this product."
+      },
+      "affects": [
+        {
+          "ref": "comp-aes"
+        }
+      ]
+    }
+  ],
+  "definitions": {
+    "standards": [
+      {
+        "bom-ref": "standard-example",
+        "name": "Example Security Baseline",
+        "version": "1.0",
+        "description": "Invented baseline used by this fixture.",
+        "owner": "Example Devices Ltd",
+        "requirements": [
+          {
+            "bom-ref": "requirement-1",
+            "identifier": "R1",
+            "title": "Authenticated encryption",
+            "text": "Stored secrets use authenticated encryption."
+          }
+        ]
+      }
+    ]
+  }
+}

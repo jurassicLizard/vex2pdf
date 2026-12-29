@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.7" serialNumber="urn:uuid:1c6f0a52-8d3e-4b17-9a64-16f1e1d50017" version="1">
+  <metadata>
+    <timestamp>2099-03-01T09:00:00Z</timestamp>
+    <tools>
+      <components>
+        <component type="application" bom-ref="tool-generator">
+          <name>fixture-generator</name>
+          <version>2.0.0</version>
+        </component>
+      </components>
+    </tools>
+    <component type="application" bom-ref="product">
+      <name>Example Controller</name>
+      <version>1.4.0</version>
+    </component>
+    <manufacturer bom-ref="org-example">
+      <name>Example Devices Ltd</name>
+    </manufacturer>
+    <distributionConstraints>
+      <tlp>AMBER</tlp>
+    </distributionConstraints>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="comp-libdelta">
+      <name>libdelta</name>
+      <version>5.0.1</version>
+      <licenses>
+        <expression-detailed bom-ref="license-libdelta" acknowledgement="declared" expression="LicenseRef-example AND MIT">
+          <details license-identifier="LicenseRef-example">
+            <text>Invented license text.</text>
+            <url>https://example.com/license.txt</url>
+          </details>
+        </expression-detailed>
+      </licenses>
+      <patentAssertions>
+        <patentAssertion bom-ref="assertion-1">
+          <assertionType>ownership</assertionType>
+          <patentRefs>
+            <bom-ref>patent-1</bom-ref>
+          </patentRefs>
+          <asserter>
+            <ref>org-example</ref>
+          </asserter>
+          <notes>Invented patent used by this fixture.</notes>
+        </patentAssertion>
+      </patentAssertions>
+      <externalReferences>
+        <reference type="website">
+          <url>https://example.com/libdelta</url>
+          <properties>
+            <property name="example:checked">true</property>
+          </properties>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="comp-libepsilon" isExternal="true">
+      <name>libepsilon</name>
+      <versionRange><![CDATA[vers:generic/>=8.7.1|<9.0.0]]></versionRange>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="product">
+      <dependency ref="comp-libdelta"/>
+      <dependency ref="comp-libepsilon"/>
+    </dependency>
+  </dependencies>
+  <vulnerabilities>
+    <vulnerability bom-ref="vuln-cve-2099-1701">
+      <id>CVE-2099-1701</id>
+      <source>
+        <name>NVD</name>
+        <url>https://nvd.nist.gov/</url>
+      </source>
+      <ratings>
+        <rating>
+          <source>
+            <name>NVD</name>
+          </source>
+          <score>9.3</score>
+          <severity>critical</severity>
+          <method>CVSSv4</method>
+          <vector>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</vector>
+        </rating>
+      </ratings>
+      <description>Fictional flaw in a library that is described with CycloneDX 1.7 fields.</description>
+      <recommendation>Upgrade to 5.0.2</recommendation>
+      <published>2099-03-01T09:00:00Z</published>
+      <analysis>
+        <state>in_triage</state>
+        <responses>
+          <response>update</response>
+        </responses>
+        <detail>The assessment has started.</detail>
+      </analysis>
+      <affects>
+        <target>
+          <ref>comp-libdelta</ref>
+        </target>
+      </affects>
+    </vulnerability>
+    <vulnerability bom-ref="vuln-cve-2099-1702">
+      <id>CVE-2099-1702</id>
+      <source>
+        <name>NVD</name>
+        <url>https://nvd.nist.gov/</url>
+      </source>
+      <ratings>
+        <rating>
+          <score>5.3</score>
+          <severity>medium</severity>
+          <method>CVSSv31</method>
+          <vector>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N</vector>
+        </rating>
+      </ratings>
+      <description>Fictional flaw in an external component that only declares a version range.</description>
+      <published>2099-03-02T09:00:00Z</published>
+      <affects>
+        <target>
+          <ref>comp-libepsilon</ref>
+        </target>
+      </affects>
+    </vulnerability>
+  </vulnerabilities>
+  <definitions>
+    <patents>
+      <patent bom-ref="patent-1">
+        <patentNumber>XX0000001</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <title>Invented patent</title>
+        <patentLegalStatus>in-force</patentLegalStatus>
+      </patent>
+    </patents>
+  </definitions>
+  <citations>
+    <citation bom-ref="citation-1">
+      <pointers>
+        <pointer>/components/0/version</pointer>
+      </pointers>
+      <timestamp>2099-03-01T09:00:00Z</timestamp>
+      <attributedTo>tool-generator</attributedTo>
+      <note>Read from the package manifest</note>
+    </citation>
+  </citations>
+</bom>

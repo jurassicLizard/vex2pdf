@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.6" serialNumber="urn:uuid:1c6f0a52-8d3e-4b17-9a64-16f1e1d50016" version="1">
+  <metadata>
+    <timestamp>2099-02-01T09:00:00Z</timestamp>
+    <tools>
+      <components>
+        <component type="application">
+          <name>fixture-generator</name>
+          <version>2.0.0</version>
+        </component>
+      </components>
+    </tools>
+    <component type="application" bom-ref="product">
+      <name>Example Gateway</name>
+      <version>3.1.0</version>
+    </component>
+    <manufacturer bom-ref="org-example">
+      <name>Example Devices Ltd</name>
+      <url>https://example.com</url>
+      <contact>
+        <name>Product Security</name>
+        <email>security@example.com</email>
+      </contact>
+    </manufacturer>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="comp-libgamma">
+      <manufacturer>
+        <name>Example Devices Ltd</name>
+        <url>https://example.com</url>
+      </manufacturer>
+      <authors>
+        <author>
+          <name>Robin Example</name>
+          <email>robin@example.com</email>
+        </author>
+        <author>
+          <name>Kim Example</name>
+        </author>
+      </authors>
+      <name>libgamma</name>
+      <version>4.2.0</version>
+      <licenses>
+        <license acknowledgement="declared">
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:generic/libgamma@4.2.0</purl>
+      <omniborId>gitoid:blob:sha1:261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64</omniborId>
+      <swhid>swh:1:cnt:94a9ed024d3859793618152ea559a168bbcbb5e2</swhid>
+      <evidence>
+        <identity>
+          <field>purl</field>
+          <confidence>1</confidence>
+          <concludedValue>pkg:generic/libgamma@4.2.0</concludedValue>
+          <methods>
+            <method>
+              <technique>manifest-analysis</technique>
+              <confidence>1</confidence>
+              <value>libgamma.pc</value>
+            </method>
+          </methods>
+        </identity>
+        <identity>
+          <field>name</field>
+          <confidence>0.8</confidence>
+          <concludedValue>libgamma</concludedValue>
+          <methods>
+            <method>
+              <technique>filename</technique>
+              <confidence>0.8</confidence>
+              <value>libgamma.so.4</value>
+            </method>
+          </methods>
+        </identity>
+        <occurrences>
+          <occurrence>
+            <location>/usr/lib/libgamma.so.4</location>
+            <line>12</line>
+            <offset>64</offset>
+            <symbol>gamma_init</symbol>
+            <additionalContext>Found in the base image</additionalContext>
+          </occurrence>
+        </occurrences>
+      </evidence>
+      <tags>
+        <tag>parser</tag>
+        <tag>network</tag>
+      </tags>
+    </component>
+    <component type="cryptographic-asset" bom-ref="comp-aes">
+      <name>AES-128-GCM</name>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>ae</primitive>
+          <parameterSetIdentifier>128</parameterSetIdentifier>
+          <mode>gcm</mode>
+          <cryptoFunctions>
+            <cryptoFunction>encrypt</cryptoFunction>
+            <cryptoFunction>decrypt</cryptoFunction>
+          </cryptoFunctions>
+          <classicalSecurityLevel>128</classicalSecurityLevel>
+          <nistQuantumSecurityLevel>1</nistQuantumSecurityLevel>
+        </algorithmProperties>
+        <oid>2.16.840.1.101.3.4.1.6</oid>
+      </cryptoProperties>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="product">
+      <dependency ref="comp-libgamma"/>
+    </dependency>
+    <dependency ref="comp-libgamma">
+      <provides ref="comp-aes"/>
+    </dependency>
+  </dependencies>
+  <vulnerabilities>
+    <vulnerability bom-ref="vuln-cve-2099-1601">
+      <id>CVE-2099-1601</id>
+      <source>
+        <name>NVD</name>
+        <url>https://nvd.nist.gov/</url>
+      </source>
+      <ratings>
+        <rating>
+          <source>
+            <name>NVD</name>
+          </source>
+          <score>8.1</score>
+          <severity>high</severity>
+          <method>CVSSv31</method>
+          <vector>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H</vector>
+        </rating>
+      </ratings>
+      <description>Fictional flaw in a library that is described with CycloneDX 1.6 fields.</description>
+      <recommendation>Upgrade to 4.2.1</recommendation>
+      <published>2099-02-01T09:00:00Z</published>
+      <analysis>
+        <state>exploitable</state>
+        <responses>
+          <response>update</response>
+          <response>workaround_available</response>
+        </responses>
+        <detail>The affected parser is reachable from the network.</detail>
+      </analysis>
+      <affects>
+        <target>
+          <ref>comp-libgamma</ref>
+        </target>
+      </affects>
+    </vulnerability>
+    <vulnerability bom-ref="vuln-cve-2099-1602">
+      <id>CVE-2099-1602</id>
+      <source>
+        <name>NVD</name>
+        <url>https://nvd.nist.gov/</url>
+      </source>
+      <ratings>
+        <rating>
+          <score>3.7</score>
+          <severity>low</severity>
+          <method>CVSSv31</method>
+          <vector>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</vector>
+        </rating>
+      </ratings>
+      <description>Fictional weakness in a cryptographic asset.</description>
+      <published>2099-02-02T09:00:00Z</published>
+      <analysis>
+        <state>not_affected</state>
+        <justification>code_not_reachable</justification>
+        <responses>
+          <response>will_not_fix</response>
+        </responses>
+        <detail>Nonces are never reused in this product.</detail>
+      </analysis>
+      <affects>
+        <target>
+          <ref>comp-aes</ref>
+        </target>
+      </affects>
+    </vulnerability>
+  </vulnerabilities>
+  <definitions>
+    <standards>
+      <standard bom-ref="standard-example">
+        <name>Example Security Baseline</name>
+        <version>1.0</version>
+        <description>Invented baseline used by this fixture.</description>
+        <owner>Example Devices Ltd</owner>
+        <requirements>
+          <requirement bom-ref="requirement-1">
+            <identifier>R1</identifier>
+            <title>Authenticated encryption</title>
+            <text>Stored secrets use authenticated encryption.</text>
+          </requirement>
+        </requirements>
+      </standard>
+    </standards>
+  </definitions>
+</bom>

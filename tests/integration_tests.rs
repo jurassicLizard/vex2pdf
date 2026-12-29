@@ -503,19 +503,16 @@ fn test_invalid_output_directory_fails() {
 }
 
 #[test]
-fn test_invalid_property_missing_value_returns_nonzero_exit() {
-    // A CycloneDX file with a component property where the `name` field is
-    // present but `value` is missing is spec non-compliant and must cause the
-    // tool to exit with a non-zero status so calling scripts notice the
-    // failure instead of silently succeeding. Regression seen with VDRs
-    // exported from OWASP Dependency-Track, which strips empty-string property
-    // values.
+fn test_invalid_bom_returns_nonzero_exit() {
+    // A component without the required `name` breaks the spec in every version.
+    // The tool must exit with a non-zero status so that calling scripts notice
+    // the failure instead of silently succeeding.
     let temp_dir = TempDir::new().expect("Failed to create temporary directory");
 
     let output = Command::new(paths::PATH_TO_EXE)
         .arg("-d")
         .arg(temp_dir.path())
-        .arg(paths::BOM_VDR_WITH_INVALID_PROPERTY)
+        .arg(paths::BOM_VDR_WITH_UNNAMED_COMPONENT)
         .output()
         .expect("Failed to execute command");
 
@@ -529,7 +526,7 @@ fn test_invalid_property_missing_value_returns_nonzero_exit() {
 
     let stderr = utils::bytes_to_str(&output.stderr);
     assert!(
-        stderr.contains("missing field `value`"),
+        stderr.contains("missing field `name`"),
         "Expected per-file parse error in stderr, got: {stderr}"
     );
     assert!(
@@ -539,6 +536,55 @@ fn test_invalid_property_missing_value_returns_nonzero_exit() {
 
     // No PDF should have been produced
     utils::assert_pdf_count(temp_dir.path(), 0);
+}
+
+#[test]
+fn test_property_without_value_converts() {
+    // `value` is optional in a property. OWASP Dependency-Track leaves it out
+    // when the value is an empty string, so such files are common.
+    let temp_dir = TempDir::new().expect("Failed to create temporary directory");
+
+    let output = Command::new(paths::PATH_TO_EXE)
+        .arg("-d")
+        .arg(temp_dir.path())
+        .arg(paths::BOM_VDR_WITH_PROPERTY_WITHOUT_VALUE)
+        .output()
+        .expect("Failed to execute command");
+
+    assert!(
+        output.status.success(),
+        "Expected success, got: {}\nstderr: {}",
+        output.status,
+        utils::bytes_to_str(&output.stderr),
+    );
+    utils::assert_pdf_count(temp_dir.path(), 1);
+}
+
+#[test]
+fn test_spec_1_6_is_not_downgraded() {
+    for input in [
+        paths::BOM_VDR_WITH_GHSA_ENTRIES,
+        paths::BOM_VDR_WITH_GHSA_ENTRIES_XML,
+    ] {
+        let temp_dir = TempDir::new().expect("Failed to create temporary directory");
+
+        let output = Command::new(paths::PATH_TO_EXE)
+            .arg("-d")
+            .arg(temp_dir.path())
+            .arg(input)
+            .output()
+            .expect("Failed to execute command");
+
+        assert!(output.status.success(), "{input} must convert");
+
+        for stream in [&output.stdout, &output.stderr] {
+            let text = utils::bytes_to_str(stream);
+            assert!(
+                !text.contains("Downgrading"),
+                "{input} was downgraded: {text}"
+            );
+        }
+    }
 }
 
 #[test]

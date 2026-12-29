@@ -37,11 +37,13 @@ required-features = ["cli"]
 
 [dependencies]
 clap = { version = "4.5.53", features = ["derive", "env"], optional = true }
-cyclonedx-bom = "0.8.0"
+cyclonedx-bom = "0.9.0"
 env_logger = { version = "0.11.8", optional = true }
 genpdf = "0.2.0"
 jlizard-simple-threadpool = { version = "0.3.0", optional = true, features = ["log"] }
 log = { version = "0.4.29", features = ["max_level_debug", "release_max_level_info"] }
+# Only tests use it directly. cyclonedx-bom accepts any serde_json 1.x, so this line keeps
+# projects that use vex2pdf as a library on a version without RUSTSEC-2026-0650.
 serde_json = "1.0.157"
 
 
