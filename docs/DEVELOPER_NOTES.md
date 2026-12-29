@@ -293,15 +293,21 @@ GitLab CI configuration (`.gitlab-ci.yml`) has three stages:
 1. **Test** (on MR and branches):
    - Format check, clippy linting, test suite
 
-2. **Build** (only on tags `v*`):
+2. **Build** (binaries only on tags `v*`):
    - Linux build: `release-optimized` profile
    - Windows cross-compile: `x86_64-pc-windows-gnu`
+   - BOM for each binary: `cargo-cyclonedx`, CycloneDX 1.6. Also runs on MR and branches, so that a release
+     is not its first test
    - Artifacts saved for 1 hour
 
 3. **Release** (only on tags `v*`):
-   - Upload binaries to GitLab package registry
+   - Upload binaries and BOMs to GitLab package registry
    - Create release with auto-generated description
-   - Link binaries to release
+   - Link binaries and BOMs to release
+
+The BOMs are not tracked in git. They would go stale with every `Cargo.lock` change, and the published crate
+contains `Cargo.lock`, so they can be created again from there. Don't publish one made on your own machine:
+`cargo-cyclonedx` writes the path of the checkout into it.
 
 ### Build Profiles
 

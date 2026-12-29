@@ -180,7 +180,8 @@ cargo install vex2pdf
 ```
 
 The `vex2pdf` binary lands in your Cargo bin directory. Pre-built Linux and Windows binaries are also
-attached to each [release](https://gitlab.com/jurassicLizard/vex2pdf/-/releases). macOS has no
+attached to each [release](https://gitlab.com/jurassicLizard/vex2pdf/-/releases), since 5.0.0 with a
+CycloneDX BOM of the crates they are built from. macOS has no
 pre-built binary — build it from source, or
 [open an issue](https://gitlab.com/jurassicLizard/vex2pdf/-/issues) if you need one.
 

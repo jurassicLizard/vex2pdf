@@ -17,6 +17,7 @@ Native support for CycloneDX 1.6 and 1.7. Breaking for library users only, see t
 ### Added
 - CycloneDX **1.6** and **1.7** documents are read natively, in JSON and XML. Each document is read as the version it declares, and the report shows that version. Fields that are new in 1.6 and 1.7 are accepted but not shown yet.
 - CycloneDX **1.3** and **1.4** documents are supported in XML too. Before, only their JSON form was.
+- Releases include a CycloneDX 1.6 BOM for each pre-built binary: `vex2pdf-linux-x86_64.cdx.json` and `vex2pdf-windows-x86_64.cdx.json`.
 - Test fixtures for both new versions, each as JSON and XML. They are valid against the official schemas and use fields that the previous version does not have.
 
 ### Fixed
