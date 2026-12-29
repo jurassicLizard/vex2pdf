@@ -230,12 +230,32 @@ impl Utils {
             if let Some(nested) = &component.components {
                 ancestors.push(Ancestor {
                     name: &component.name,
-                    version: component.version.as_deref(),
+                    version: Self::version_or_range(component),
                 });
                 Self::flatten_components_into(nested, ancestors, flattened);
                 ancestors.pop();
             }
         }
+    }
+
+    /// The version of a component. External components may declare a range instead, from
+    /// CycloneDX 1.7 on.
+    fn version_or_range(component: &Component) -> Option<&str> {
+        component
+            .version
+            .as_deref()
+            .or(component.version_range.as_deref())
+    }
+
+    /// Splits a version into parts that may be wrapped onto separate lines, after each `|`.
+    ///
+    /// Version ranges use it as separator and contain no spaces, and genpdf silently drops a
+    /// word that is wider than the line. A plain version stays in one part.
+    fn version_parts(version: &str, style: Style) -> Vec<StyledString> {
+        version
+            .split_inclusive('|')
+            .map(|part| StyledString::new(part, style))
+            .collect()
     }
 
     /// Indexes every component of the tree by its bom-ref so that affected
@@ -254,7 +274,7 @@ impl Utils {
                     ref_id.as_str(),
                     IndexedComponent {
                         name: &component.name,
-                        version: component.version.as_deref().unwrap_or("undefined"),
+                        version: Self::version_or_range(component).unwrap_or("undefined"),
                         ancestors,
                     },
                 );
@@ -290,7 +310,7 @@ impl Utils {
             parts.push(StyledString::new(ancestor.name, name_style));
 
             if let Some(version) = ancestor.version {
-                parts.push(StyledString::new(format!(": {version}"), version_style));
+                parts.extend(Self::version_parts(&format!(": {version}"), version_style));
             }
         }
 
@@ -315,7 +335,7 @@ impl Utils {
         let mut parts = vec![StyledString::new(name, name_style)];
 
         if let Some(version) = version {
-            parts.push(StyledString::new(format!(": {version}"), version_style));
+            parts.extend(Self::version_parts(&format!(": {version}"), version_style));
         }
 
         parts.extend(Self::via_suffix_parts(
@@ -1299,6 +1319,11 @@ impl<'b> PdfGenerator {
                             .styled_string("Version: ", self.indent_style)
                             .styled_string(format!("{version}"), self.version_style),
                     );
+                } else if let Some(range) = &component.version_range {
+                    let mut range_para =
+                        Paragraph::default().styled_string("Version Range: ", self.indent_style);
+                    range_para.extend(Utils::version_parts(range, self.version_style));
+                    doc.push(range_para);
                 }
 
                 doc.push(genpdf::elements::Break::new(0.5));
@@ -1567,6 +1592,47 @@ mod tests {
         let index = Utils::index_components(&components);
 
         assert_eq!(index["ref-a"].version, "undefined");
+    }
+
+    #[test]
+    fn test_version_range_is_used_if_there_is_no_version() {
+        const RANGE: &str = "vers:generic/>=8.7.1|<9.0.0";
+
+        let mut parent = make_component(
+            "libalpha",
+            None,
+            Some("ref-a"),
+            vec![make_component(
+                "libbeta",
+                Some("1.0"),
+                Some("ref-b"),
+                vec![],
+            )],
+        );
+        parent.version_range = Some(RANGE.to_string());
+        let components = Components(vec![parent]);
+
+        let index = Utils::index_components(&components);
+
+        assert_eq!(index["ref-a"].version, RANGE);
+        assert_eq!(index["ref-b"].version, "1.0");
+        assert_eq!(index["ref-b"].ancestors[0].version, Some(RANGE));
+    }
+
+    #[test]
+    fn test_version_parts_split_ranges_only() {
+        let texts = |version| {
+            Utils::version_parts(version, Style::new())
+                .into_iter()
+                .map(|part| part.s)
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(texts("1.2.3"), ["1.2.3"]);
+        assert_eq!(
+            texts("vers:generic/>=8.7.1|<9.0.0"),
+            ["vers:generic/>=8.7.1|", "<9.0.0"]
+        );
     }
 
     #[test]

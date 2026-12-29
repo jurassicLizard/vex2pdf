@@ -455,8 +455,8 @@ the document itself (`specVersion` in JSON, the namespace in XML) and is shown i
 version is rejected with an error.
 
 The report has the same content for every version. Fields that are new in 1.6 and 1.7, such as
-cryptographic properties, patents or citations, are read but not shown yet. One effect is visible: a 1.7
-component that only has a `versionRange` is listed as `undefined` under the affected components.
+cryptographic properties, patents or citations, are read but not shown yet. The exception is the
+`versionRange` of a 1.7 component, which is shown if the component has no version.
 
 A few valid JSON documents are still rejected, because the underlying `cyclonedx-bom` library cannot read
 them. They are listed in the [Developer Notes](docs/DEVELOPER_NOTES.md#known-quirks).
