@@ -17,12 +17,16 @@ are new in 1.6 and 1.7 are accepted but not shown in the report yet — see
 ## Quick Start
 
 ```bash
-cargo install vex2pdf          # or grab a binary from the releases page
+cargo install vex2pdf          # or download a binary, see below
 
 vex2pdf                        # convert every CycloneDX file in the current directory
 vex2pdf my-bom.json            # convert one file
 vex2pdf ./boms/ -d ./reports/  # convert a directory into another directory
 ```
+
+Pre-built Linux and Windows binaries are on the
+[GitLab releases page](https://gitlab.com/jurassicLizard/vex2pdf/-/releases). The GitHub repository is a mirror, and
+its releases are outdated.
 
 Each input produces a PDF of the same name in the current directory, or in `--output-dir` if given. No
 configuration file, no fonts to install, no network access.
