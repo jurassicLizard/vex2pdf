@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Native support for CycloneDX 1.6 and 1.7. Breaking for library users only, see the
+[Migration Guide](docs/MIGRATION.md#4x-to-50). The command line is unchanged.
+
+### Added
+- CycloneDX **1.6** and **1.7** documents are read natively, in JSON and XML. Each document is read as the version it declares, and the report shows that version. Fields that are new in 1.6 and 1.7 are accepted but not shown yet.
+- CycloneDX **1.3** and **1.4** documents are supported in XML too. Before, only their JSON form was.
+- Test fixtures for both new versions, each as JSON and XML. They are valid against the official schemas and use fields that the previous version does not have.
+
+### Fixed
+- **Response actions from JSON documents appear in the report.** They have been missing since the analysis section was introduced in 0.9.0, because `cyclonedx-bom` looked for the key `responses` instead of `response`. XML documents were not affected.
+- A property without a `value` no longer makes the conversion fail. The 4.0.0 entry below calls such files spec non-compliant, which is wrong: `value` is optional, and OWASP Dependency-Track leaves it out when it is empty.
+- 1.6 JSON documents that give `evidence.identity` as a list, the usual form in that version, are accepted.
+- 1.6 XML documents that are not encoded in UTF-8 are read correctly. The compatibility mode garbled their accented characters.
+
+### Changed
+- **BREAKING (library)**: Updated `cyclonedx-bom` from `0.8.1` to `0.9.0`. It is part of the public API, through the `vex2pdf::cyclonedx_bom` re-export and `PdfGenerator::generate_pdf`.
+- **BREAKING (library)**: `Config`, `CliArgs` and `EnvVarNames` are `#[non_exhaustive]`. `Config` can no longer be built with a struct literal, use `Config::default()` and the builder methods. In return, new options no longer need a major release.
+- XML documents with an unsupported version fail with `Unsupported Spec Version '1.2'`, as JSON documents already did.
+- XML documents must use the CycloneDX namespace. Before, any namespace containing `1.6` was accepted.
+- Nine reference PDFs changed: five report version 1.6 instead of 1.5, and four show response actions. All others are identical to 4.1.2.
+
+### Removed
+- The 1.6 compatibility mode, which rewrote 1.6 documents to 1.5 in memory, and its warnings.
+- The README claim that reports show the `firstIssued` and `lastUpdated` dates of an analysis. They never did.
+
+### Known Issues
+- `cyclonedx-bom` 0.9.0 rejects a few valid JSON documents, listed in the [Developer Notes](docs/DEVELOPER_NOTES.md#known-quirks). Most of them failed before too. New is that some 1.6 documents with `declarations` or `definitions` are rejected: those with data governance, or with a signature that has several signers, a chain or a custom algorithm. 4.1.2 ignored both sections.
+
 ---
 
 ## [4.1.2] - 2026-12-23

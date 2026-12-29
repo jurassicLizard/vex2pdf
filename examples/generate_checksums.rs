@@ -3,7 +3,7 @@
 /// This program calculates BLAKE3 checksums of normalized PDF content
 /// (with timestamps and dynamic IDs stripped) for all reference PDFs.
 /// The checksums are used by integration tests to validate generated PDFs
-/// without needing to include the full 42MB of reference PDFs in the crate.
+/// without needing to include the full 70MB of reference PDFs in the crate.
 ///
 /// Run with: cargo run --example generate_checksums
 use std::fs;

@@ -10,8 +10,9 @@ A command-line tool that converts CycloneDX (VEX/VDR/(S)BoM) documents in JSON o
 human-readable PDF reports. Point it at a file or a directory and it renders vulnerabilities,
 analysis states, components and document metadata into one PDF per input document.
 
-CycloneDX **1.5** is fully supported. **1.6** documents are accepted in a compatibility mode as long as
-they only use 1.5 fields — see [Version 1.6 Compatibility Mode](#version-16-compatibility-mode).
+CycloneDX **1.3 to 1.7** is supported, and each document is read as the version it declares. Fields that
+are new in 1.6 and 1.7 are accepted but not shown in the report yet — see
+[Supported Versions](#supported-versions).
 
 ## Quick Start
 
@@ -63,7 +64,7 @@ Built for automated security reporting in CI/CD pipelines and containerised work
   * [Example Run](#example-run)
   * [Example Output](#example-output)
   * [CycloneDX Document Format](#cyclonedx-document-format)
-    * [Version 1.6 Compatibility Mode](#version-16-compatibility-mode)
+    * [Supported Versions](#supported-versions)
   * [Security Considerations](#security-considerations)
     * [Known dependency advisory](#known-dependency-advisory)
   * [Documentation](#documentation)
@@ -125,8 +126,7 @@ CycloneDX analysis data is colour-coded for quick risk assessment.
 
 When present, the analysis block follows each vulnerability's description and carries its **state**,
 **response** actions (as a bracketed list), the **justification** for "Not Affected" determinations
-(e.g. "Code Not Reachable", "Protected By Compiler"), the free-text **details** of the assessment, and
-the `firstIssued` / `lastUpdated` **timestamps**.
+(e.g. "Code Not Reachable", "Protected By Compiler"), and the free-text **details** of the assessment.
 
 ### Nested Components (Assemblies)
 
@@ -363,9 +363,6 @@ $ ./vex2pdf
 [INFO] Processing ./documents/example1.json
 [INFO] Successfully generated PDF: ./documents/example1.pdf
 [INFO] Processing ./documents/example3.xml
-[WARN] NOTE: Downgrading CycloneDX BOM from spec version 1.6 to 1.5
-[WARN] Reason: Current implementation does not yet fully support spec version 1.6
-[WARN] Warning: This compatibility mode only works for BOMs that don't utilize 1.6-specific fields
 [INFO] Successfully generated PDF: ./documents/example3.pdf
 [INFO] Processed 7 files
 ```
@@ -388,19 +385,23 @@ All PDFs embed their fonts and need nothing extra to view.
 
 ## CycloneDX Document Format
 
-CycloneDX 1.5 is fully supported. See:
+See:
 - [CycloneDX VEX Specification](https://cyclonedx.org/capabilities/vex/)
 - [CycloneDX VDR Specification](https://cyclonedx.org/capabilities/vdr/)
-- [CycloneDX Schema](https://cyclonedx.org/docs/1.5/json/)
+- [CycloneDX Schema](https://cyclonedx.org/docs/1.7/json/)
 
-### Version 1.6 Compatibility Mode
+### Supported Versions
 
-When the tool meets a document with `specVersion: "1.6"` it notifies you about the downgrade, rewrites
-the spec version to `"1.5"` in memory, and parses it with the 1.5 parser.
+JSON and XML documents of CycloneDX **1.3, 1.4, 1.5, 1.6 and 1.7** are supported. The version comes from
+the document itself (`specVersion` in JSON, the namespace in XML) and is shown in the report. Any other
+version is rejected with an error.
 
-This works for documents that do not use 1.6-specific fields. Documents that do may fail during
-processing, no validation of 1.6-specific features is performed, and this remains a stopgap until the
-underlying `cyclonedx-bom` library supports 1.6 fully.
+The report has the same content for every version. Fields that are new in 1.6 and 1.7, such as
+cryptographic properties, patents or citations, are read but not shown yet. One effect is visible: a 1.7
+component that only has a `versionRange` is listed as `undefined` under the affected components.
+
+A few valid JSON documents are still rejected, because the underlying `cyclonedx-bom` library cannot read
+them. They are listed in the [Developer Notes](docs/DEVELOPER_NOTES.md#known-quirks).
 
 ## Security Considerations
 - The application reads and processes files from the current directory
@@ -429,7 +430,7 @@ To report a vulnerability in vex2pdf itself, follow [SECURITY.md](SECURITY.md).
 
 - **API reference**: [docs.rs/vex2pdf](https://docs.rs/vex2pdf), or `cargo doc --open` locally
 - **Testing, architecture, traits system, CI**: [Developer Notes](docs/DEVELOPER_NOTES.md)
-- **Upgrading from 1.x to 2.0**: [Migration Guide](docs/MIGRATION.md)
+- **Upgrading to a new major version**: [Migration Guide](docs/MIGRATION.md)
 - **Release history**: [CHANGELOG.md](CHANGELOG.md)
 
 ## License

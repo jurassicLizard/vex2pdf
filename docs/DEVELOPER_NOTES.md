@@ -55,7 +55,7 @@ The integration tests validate PDF generation accuracy using BLAKE3 checksums of
 - **Normalizes PDFs** by stripping dynamic elements (timestamps, document IDs, UUIDs)
 - **Calculates checksums** on the normalized content for consistent validation
 - **Stores checksums** in `tests/test_artifacts/expected_pdfs_chksums.txt` (included in crates.io package)
-- **Excludes reference PDFs** (~42MB) from the published package to keep download size reasonable
+- **Excludes reference PDFs** (~70MB) from the published package to keep download size reasonable
 
 This is configured in `Cargo.toml`:
 
@@ -63,7 +63,7 @@ This is configured in `Cargo.toml`:
 [package]
 # ...
 exclude = [
-    "tests/test_artifacts/expected_pdfs/",  # ~42MB of reference PDFs
+    "tests/test_artifacts/expected_pdfs/",  # ~70MB of reference PDFs
     ".gitlab-ci.yml",
 ]
 ```
@@ -71,7 +71,7 @@ exclude = [
 **Benefits of checksum-based testing:**
 
 1. **Works everywhere**: Tests run identically from git repository or crates.io package
-2. **Small package size**: Checksums file is <1KB vs 42MB of reference PDFs
+2. **Small package size**: Checksums file is <1KB vs 70MB of reference PDFs
 3. **Consistent validation**: Ignores dynamic content (timestamps, IDs) that changes on every build
 4. **Debug and release**: No behavioral differences between build modes
 
@@ -115,8 +115,8 @@ cargo test --test integration_tests
 ```
 
 **Expected test counts:**
-- With CLI feature: 80 unit tests + 29 integration tests + 7 threading tests
-- Without CLI feature: 74 unit tests (6 CLI-specific tests skipped, integration tests not built)
+- With CLI feature: 86 unit tests + 31 integration tests + 7 threading tests
+- Without CLI feature: 80 unit tests (6 CLI-specific tests skipped, integration tests not built)
 
 ### Code Coverage
 
@@ -246,7 +246,7 @@ src/
     ├── cli_args.rs          # CLI argument parsing (clap)
     ├── env_vars.rs          # Environment variable handling
     ├── errors.rs            # Error types
-    ├── run_utils.rs         # Runtime utilities (version 1.6 compat, etc.)
+    ├── run_utils.rs         # Runtime utilities (BOM parsing, output paths)
     └── concurrency/         # Custom threadpool
         ├── threadpool.rs
         ├── worker.rs
@@ -326,12 +326,43 @@ Use `release-optimized` for production binaries (smaller size, better performanc
 - Add tests for Processor and related types
 - Introduce PDF renderer trait system (v0.10.0 or v1.0.0)
 - Evaluate migration from genpdf to typst
+- Configurable report details, see below
+
+#### Configurable Report Details
+
+To be planned separately, for a release of its own. Reports leave out some data that is already read.
+Showing all of it would bloat the document, so **each item gets its own environment variable** and
+whoever creates the report chooses what it shows.
+
+Items to add:
+- CVSS score and CVSS vector of each rating
+- `firstIssued` and `lastUpdated` of an analysis: when an assessment was first made and when it last changed
+
+What is known so far:
+- `cyclonedx-bom` reads all four values. Only rendering and settings are missing.
+- Ratings are drawn in `render_vulns` (`src/pdf/generator.rs`). A rating without a severity is left out of
+  the report today, even if it has a score and a vector.
+- A full CVSS 4.0 vector does not fit on one line, and genpdf silently drops a word that is too long. The
+  vector has to be broken at the slashes.
+- `VEX2PDF_SHOW_COMPONENTS` is the pattern to follow: a variant in `EnvVarNames`, a field and a builder
+  method in `Config`, and a CLI argument. All three types are `#[non_exhaustive]` since 5.0.0, so this fits
+  in a minor release.
+- Whatever is shown by default changes nearly all reference PDFs.
+
+Still open: the variable names, whether one main switch groups them, the defaults, and whether each item
+also gets a CLI argument.
 
 ### Known Quirks
 
-1. **CycloneDX 1.6 compatibility**: Manual downgrade to 1.5 (see `lib_utils/run_utils.rs`)
-   - Works for BOMs without 1.6-specific fields
-   - Logs warnings when downgrading
+1. **Valid JSON documents that are rejected**: `cyclonedx-bom` 0.9.0 fails on these, XML is not affected
+   - No top-level `version`, which is optional from 1.5 on
+   - Components with a `data` list
+   - `affects[].versions[]` entries without `status`
+   - Signatures with several signers, a chain or a custom algorithm
+   - Data governance inside `declarations`
+
+   Up to 4.1.2 the last two did not matter inside `declarations` and `definitions` of a 1.6 document,
+   because both sections were ignored.
 
 2. **Embedded fonts**: Liberation Sans bundled in binary (no runtime dependency)
    - License displayed via `VEX2PDF_SHOW_OSS_LICENSES=true`

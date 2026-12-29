@@ -4,9 +4,9 @@
 //!
 //! ## CycloneDX Compatibility
 //!
-//! This tool fully supports CycloneDX schema version 1.5 and provides compatibility
-//! for version 1.6 documents that only use 1.5 fields. Documents using 1.6-specific
-//! fields may not process correctly.
+//! This tool supports CycloneDX 1.3 to 1.7 in JSON and XML. Each document is read as the
+//! version it declares. Fields that are new in 1.6 and 1.7 are accepted, but not shown in the
+//! report yet.
 //!
 //! ## Usage
 //!

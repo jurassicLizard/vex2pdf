@@ -11,7 +11,7 @@ readme = "README.md"
 keywords = ["vex", "pdf", "security", "cyclonedx", "vulnerability"]
 categories = ["command-line-utilities", "parsing"]
 
-# Reference PDFs (42MB) are excluded from the published package to keep
+# Reference PDFs (70MB) are excluded from the published package to keep
 # download size reasonable. Tests use checksums for validation instead.
 exclude = [
     ".cargo/",
