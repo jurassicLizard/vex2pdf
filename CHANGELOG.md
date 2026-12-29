@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [5.1.1] - 2026-12-29
+
+Numbers and dashes of list entries no longer disappear at page breaks.
+
 ### Fixed
 - Vulnerabilities keep their number when they move to the next page. The number was missing whenever an entry did not fit on the current page any more. The dashes of ratings, analysis details and tools disappeared in the same way.
 
